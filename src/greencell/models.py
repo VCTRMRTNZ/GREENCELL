@@ -1,11 +1,12 @@
 """Models de dades de GreenCell: enums, Antena, Estacio i Resultats"""
 
 from enum import Enum
+from dataclasses import dataclass
 
 class EstatEnergia(Enum):
     
-    ON = "on"
-    OFF = "off"
+    ON = "ON"
+    OFF = "OFF"
 
 
 class Admissio(Enum):
@@ -29,3 +30,16 @@ class Avis(Enum):
     DEMANDA_SENSE_COBRIR = "DEMANDA_SENSE_COBRIR"
     CALEN_MES_ANTENES = "CALEN_MES_ANTENES"
 
+@dataclass
+class Antena():
+
+    id: str
+    canals_totals: int
+    potencia_min: float
+    potencia_max: float
+
+    canals: int = 0
+    estat_energia: EstatEnergia = EstatEnergia.ON
+    admissio: Admissio = Admissio.ADMISSIO
+    mostres_en_no_admissio: int = 0
+    ultim_valor: int | None = None
