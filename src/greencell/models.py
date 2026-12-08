@@ -48,3 +48,8 @@ class Antena():
         if(self.canals_totals == 0):
             return 0
         return self.canals/self.canals_totals*100
+
+    def pendent(self) -> float:
+        if(self.canals_totals == 0):
+            return 0.0
+        return (self.potencia_max-self.potencia_min)/self.canals_totals
