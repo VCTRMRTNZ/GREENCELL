@@ -30,6 +30,8 @@ class Avis(Enum):
     DEMANDA_SENSE_COBRIR = "DEMANDA_SENSE_COBRIR"
     CALEN_MES_ANTENES = "CALEN_MES_ANTENES"
 
+LLINDARS_PER_DEFECTE = (30.0, 70.0, 90.0)
+
 @dataclass
 class Antena():
 
@@ -53,3 +55,15 @@ class Antena():
         if(self.canals_totals == 0):
             return 0.0
         return (self.potencia_max-self.potencia_min)/self.canals_totals
+
+def nivell_de(percentatge: float, llindars=LLINDARS_PER_DEFECTE) -> Nivell:
+    mid, high, crit = llindars
+    if(percentatge < mid):
+        return Nivell.LOW
+    elif(percentatge < high):
+        return Nivell.MID
+    elif(percentatge < crit):
+        return Nivell.HIGH
+    else:
+        return Nivell.CRIT
+    
