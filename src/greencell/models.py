@@ -97,6 +97,12 @@ class Estacio():
     def antenes_en(self, estat_energia: EstatEnergia, admissio: Admissio | None = None) -> list[Antena]:
         return (a for a in self.antenes if (a.estat_energia == estat_energia and (admissio is None or a.admissio == admissio)))
 
+    def capacitat_activa(self) -> int:
+        return sum(a.canals_totals for a in self.antenes_en(EstatEnergia.ON, Admissio.ADMISSIO))
+
+    def canals_admissio(self) -> int:
+        return sum(a.canals for a in self.antenes_en(EstatEnergia.ON, Admissio.ADMISSIO))
+
 
 def nivell_de(percentatge: float, llindars=LLINDARS_PER_DEFECTE) -> Nivell:
     mid, high, crit = llindars
