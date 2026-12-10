@@ -1,4 +1,5 @@
-from greencell.models import Antena, Nivell, nivell_de, EstatEnergia, Estacio
+from greencell.models import Antena, Nivell, EstatEnergia, Estacio, Admissio
+from greencell.models import nivell_de
 import pytest
 
 def test_percentatge_amb_40_de_100_es_40():
@@ -134,3 +135,27 @@ def test_historials_no_es_comparteixen():
     b.historial_ocupacio.append(10)
 
     assert len(d.historial_ocupacio) == 0
+
+@pytest.mark.parametrize("estat, admissio, esperats", [
+    (EstatEnergia.ON, Admissio.ADMISSIO, ["034-008-08019-001-01/001-01", "034-008-08019-001-01/001-04"]),
+    (EstatEnergia.ON, Admissio.NO_ADMISSIO, ["034-008-08019-001-01/001-02"]),
+    (EstatEnergia.ON, None, ["034-008-08019-001-01/001-01", "034-008-08019-001-01/001-02", "034-008-08019-001-01/001-04"]),
+    (EstatEnergia.OFF, None, ["034-008-08019-001-01/001-03"]),
+
+])
+
+def test_antenes_en_filtra_per_estat(estat, admissio, esperats):
+    a1 = Antena('034-008-08019-001-01/001-01', 100, 20.0, 100.0)
+    a2 = Antena('034-008-08019-001-01/001-02', 100, 20.0, 100.0)
+    a3 = Antena('034-008-08019-001-01/001-03', 100, 20.0, 100.0)
+    a4 = Antena('034-008-08019-001-01/001-04', 100, 20.0, 100.0)
+
+    a2.admissio = Admissio.NO_ADMISSIO
+    a3.estat_energia = EstatEnergia.OFF
+
+    list2 = [a1, a2, a3, a4]
+
+    e = Estacio('034-008-08019-001-01', list2)
+
+    assert [x.id for x in e.antenes_en(estat, admissio)] == esperats
+
