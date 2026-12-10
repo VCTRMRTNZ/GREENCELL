@@ -210,3 +210,49 @@ def test_canals_admissio_ignora_no_admissio():
     e = Estacio('034-008-08019-001-01', list4)
 
     assert e.canals_admissio() == 50
+
+def test_estacio_percentatge_amb_50_de_200_es_25():
+    a1 = Antena('034-008-08019-001-01/001-01', 100, 20.0, 100.0)
+    a2 = Antena('034-008-08019-001-01/001-02', 50, 20.0, 100.0)
+    a3 = Antena('034-008-08019-001-01/001-03', 80, 20.0, 100.0)
+    a4 = Antena('034-008-08019-001-01/001-04', 100, 20.0, 100.0)
+
+    a1.canals = 30
+    a1.estat_energia = EstatEnergia.ON
+    a1.admissio = Admissio.ADMISSIO
+
+    a2.canals = 40
+    a2.estat_energia = EstatEnergia.ON
+    a2.admissio = Admissio.NO_ADMISSIO
+    
+    a3.estat_energia = EstatEnergia.OFF
+
+    a4.canals = 20
+    a4.estat_energia = EstatEnergia.ON
+    a4.admissio = Admissio.ADMISSIO
+
+    list5 = [a1, a2, a3, a4]
+
+    e = Estacio('034-008-08019-001-01', list5)
+
+    assert e.percentatge() == pytest.approx(25.0)
+
+def test_estacio_percentatge_sense_capacitat_es_zero():
+    a1 = Antena('034-008-08019-001-01/001-01', 100, 20.0, 100.0)
+
+    a1.estat_energia = EstatEnergia.OFF
+
+    e = Estacio('034-008-08019-001-01', [a1])
+
+    assert e.percentatge() == pytest.approx(0.0)
+
+def test_estacio_nivell_amb_75_per_cent_es_high():
+    a1 = Antena('034-008-08019-001-01/001-01', 100, 20.0, 100.0)
+
+    a1.estat_energia = EstatEnergia.ON
+    a1.admissio = Admissio.ADMISSIO
+    a1.canals = 75
+    
+    e = Estacio('034-008-08019-001-01', [a1])
+
+    assert e.nivell() == Nivell.HIGH
