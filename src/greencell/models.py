@@ -59,6 +59,13 @@ class Antena():
     def nivell(self) -> Nivell:
         return nivell_de(self.percentatge())
 
+    def potencia(self) -> float:
+        if(self.estat_energia == EstatEnergia.OFF):
+            return 0.0
+        else:
+            return self.potencia_min + self.pendent()*self.canals
+
+
 
 def nivell_de(percentatge: float, llindars=LLINDARS_PER_DEFECTE) -> Nivell:
     mid, high, crit = llindars
