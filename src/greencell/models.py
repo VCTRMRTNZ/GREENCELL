@@ -103,6 +103,14 @@ class Estacio():
     def canals_admissio(self) -> int:
         return sum(a.canals for a in self.antenes_en(EstatEnergia.ON, Admissio.ADMISSIO))
 
+    def percentatge(self) -> float:
+        if(self.capacitat_activa() == 0):
+            return 0.0
+        return self.canals_admissio() / self.capacitat_activa() * 100
+
+    def nivell(self) -> Nivell:
+        return nivell_de(self.percentatge())
+    
 
 def nivell_de(percentatge: float, llindars=LLINDARS_PER_DEFECTE) -> Nivell:
     mid, high, crit = llindars
