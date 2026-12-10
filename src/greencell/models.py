@@ -94,6 +94,9 @@ class Estacio():
         self.historial_demanda = deque(maxlen=self.finestra)
         self.historial_ocupacio = deque(maxlen=self.finestra)
 
+    def antenes_en(self, estat_energia: EstatEnergia, admissio: Admissio | None = None) -> list[Antena]:
+        return (a for a in self.antenes if (a.estat_energia == estat_energia and (admissio is None or a.admissio == admissio)))
+
 
 def nivell_de(percentatge: float, llindars=LLINDARS_PER_DEFECTE) -> Nivell:
     mid, high, crit = llindars
