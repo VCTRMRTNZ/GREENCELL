@@ -68,6 +68,13 @@ class Antena():
     def espai(self, limit_pct: int = 100) -> int:
         return max(0, (self.canals_totals*limit_pct//100) - self.canals)
 
+    def afegir(self, n: int) -> int:
+        afegits = min(n, self.espai())
+        self.canals += afegits
+
+        return afegits
+
+
 def nivell_de(percentatge: float, llindars=LLINDARS_PER_DEFECTE) -> Nivell:
     mid, high, crit = llindars
     if(percentatge < mid):
