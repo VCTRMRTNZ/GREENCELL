@@ -123,3 +123,29 @@ def nivell_de(percentatge: float, llindars=LLINDARS_PER_DEFECTE) -> Nivell:
     else:
         return Nivell.CRIT
     
+@dataclass
+class FilaAntena():
+    
+    id_antena: str
+    estat_energia: EstatEnergia
+    admissio: Admissio
+    canals: int
+    percentatge: float
+    nivell: Nivell
+    potencia_w: float
+
+@dataclass
+class ResultatMostra():
+
+    temps_s: int
+    id_estacio: str
+    files: list[FilaAntena]
+    potencia_w: float
+    potencia_ref_W: float
+    energia_opt_kwh: float
+    energia_ref_kwh: float
+    estalvi_percent: float
+    nivell_estacio: Nivell
+
+    avisos: list[Avis] = field(default_factory=list)
+
