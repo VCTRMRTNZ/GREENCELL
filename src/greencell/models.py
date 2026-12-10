@@ -56,6 +56,10 @@ class Antena():
             return 0.0
         return (self.potencia_max-self.potencia_min)/self.canals_totals
 
+    def nivell(self) -> Nivell:
+        return nivell_de(self.percentatge())
+
+
 def nivell_de(percentatge: float, llindars=LLINDARS_PER_DEFECTE) -> Nivell:
     mid, high, crit = llindars
     if(percentatge < mid):
