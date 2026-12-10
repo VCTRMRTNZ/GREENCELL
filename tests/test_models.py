@@ -159,3 +159,54 @@ def test_antenes_en_filtra_per_estat(estat, admissio, esperats):
 
     assert [x.id for x in e.antenes_en(estat, admissio)] == esperats
 
+def test_capacitat_activa_nomes_compta_on_i_admissio():
+    a1 = Antena('034-008-08019-001-01/001-01', 100, 20.0, 100.0)
+    a2 = Antena('034-008-08019-001-01/001-02', 50, 20.0, 100.0)
+    a3 = Antena('034-008-08019-001-01/001-03', 80, 20.0, 100.0)
+    a4 = Antena('034-008-08019-001-01/001-04', 100, 20.0, 100.0)
+
+    a1.canals = 30
+    a1.estat_energia = EstatEnergia.ON
+    a1.admissio = Admissio.ADMISSIO
+
+    a2.canals = 40
+    a2.estat_energia = EstatEnergia.ON
+    a2.admissio = Admissio.NO_ADMISSIO
+    
+    a3.estat_energia = EstatEnergia.OFF
+
+    a4.canals = 20
+    a4.estat_energia = EstatEnergia.ON
+    a4.admissio = Admissio.ADMISSIO
+
+    list3 = [a1, a2, a3, a4]
+
+    e = Estacio('034-008-08019-001-01', list3)
+
+    assert e.capacitat_activa() == 200
+
+def test_canals_admissio_ignora_no_admissio():
+    a1 = Antena('034-008-08019-001-01/001-01', 100, 20.0, 100.0)
+    a2 = Antena('034-008-08019-001-01/001-02', 50, 20.0, 100.0)
+    a3 = Antena('034-008-08019-001-01/001-03', 80, 20.0, 100.0)
+    a4 = Antena('034-008-08019-001-01/001-04', 100, 20.0, 100.0)
+
+    a1.canals = 30
+    a1.estat_energia = EstatEnergia.ON
+    a1.admissio = Admissio.ADMISSIO
+
+    a2.canals = 40
+    a2.estat_energia = EstatEnergia.ON
+    a2.admissio = Admissio.NO_ADMISSIO
+    
+    a3.estat_energia = EstatEnergia.OFF
+
+    a4.canals = 20
+    a4.estat_energia = EstatEnergia.ON
+    a4.admissio = Admissio.ADMISSIO
+
+    list4 = [a1, a2, a3, a4]
+
+    e = Estacio('034-008-08019-001-01', list4)
+
+    assert e.canals_admissio() == 50
