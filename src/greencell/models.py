@@ -65,7 +65,8 @@ class Antena():
         else:
             return self.potencia_min + self.pendent()*self.canals
 
-
+    def espai(self, limit_pct: int = 100) -> int:
+        return max(0, (self.canals_totals*limit_pct//100) - self.canals)
 
 def nivell_de(percentatge: float, llindars=LLINDARS_PER_DEFECTE) -> Nivell:
     mid, high, crit = llindars
