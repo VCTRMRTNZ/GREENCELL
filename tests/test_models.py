@@ -26,4 +26,12 @@ def test_pendent_20_a_100_w_en_100_canals_es_0_8():
 ])
 
 def test_nivell_de_als_limits(percentatge, esperat):
+
     assert nivell_de(percentatge) == esperat
+
+
+def test_antena_nivell_amb_75_de_100_canals_es_high():
+
+    a = Antena('034-008-08019-001-01/001-01', 100, 20.0, 100.0)
+    a.canals = 75
+    assert a.nivell() == Nivell.HIGH
