@@ -1,7 +1,4 @@
-from greencell.models import Antena
-from greencell.models import Nivell
-from greencell.models import nivell_de
-from greencell.models import EstatEnergia
+from greencell.models import Antena, Nivell, nivell_de, EstatEnergia, Estacio
 import pytest
 
 def test_percentatge_amb_40_de_100_es_40():
@@ -109,3 +106,31 @@ def test_treure_no_baixa_de_zero(inicials, n, trets, finals):
 
     assert b == trets
     assert a.canals == finals
+
+
+def test_estacio_finestra_per_defecte_es_24():
+    a = Antena('034-008-08019-001-01/001-01', 100, 20.0, 100.0)
+    list = [Antena]
+    e = Estacio('034-008-08019-001-01', list)
+
+    assert e.historial_demanda.maxlen == 24
+
+def test_estacio_finestra_personalitzada():
+    a = Antena('034-008-08019-001-01/001-01', 100, 20.0, 100.0)
+    list = [Antena]
+    e = Estacio('034-008-08019-001-01', list, finestra=5)
+
+    assert e.historial_ocupacio.maxlen == 5
+
+def test_historials_no_es_comparteixen():
+    a = Antena('034-008-08019-001-01/001-01', 100, 20.0, 100.0)
+    list = [a]
+    b = Estacio('034-008-08019-001-01', list)
+
+    c = Antena('034-008-08019-001-01/001-02', 100, 20.0, 100.0)
+    list = [c]
+    d = Estacio('034-008-08019-001-02', list)
+
+    b.historial_ocupacio.append(10)
+
+    assert len(d.historial_ocupacio) == 0
