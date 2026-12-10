@@ -92,3 +92,20 @@ def test_afegir_no_passa_de_la_capacitat(inicials, n, afegits, finals):
 
     assert b == afegits
     assert a.canals == finals
+
+@pytest.mark.parametrize("inicials, n, trets, finals", [
+
+    [50, 20, 20, 30],
+    [10, 30, 10, 0],
+    [0, 5, 0, 0],
+    [40, 0, 0, 40],
+])
+
+def test_treure_no_baixa_de_zero(inicials, n, trets, finals):
+    a = Antena('034-008-08019-001-01/001-01', 100, 20.0, 100.0)
+    a.canals = inicials
+
+    b = a.treure(n)
+
+    assert b == trets
+    assert a.canals == finals
