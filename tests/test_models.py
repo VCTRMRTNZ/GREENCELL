@@ -75,4 +75,20 @@ def test_espai_segons_canals_i_limit(canals, limit, esperat):
     a.canals = canals
 
     assert a.espai(limit) == esperat
-    
+
+@pytest.mark.parametrize("inicials, n, afegits, finals", [
+
+    [0, 30, 30, 30],
+    [90, 30, 10, 100],
+    [100, 50, 0, 100],
+    [50, 0, 0, 50],
+])
+
+def test_afegir_no_passa_de_la_capacitat(inicials, n, afegits, finals):
+    a = Antena('034-008-08019-001-01/001-01', 100, 20.0, 100.0)
+    a.canals = inicials
+
+    b = a.afegir(n)
+
+    assert b == afegits
+    assert a.canals == finals
