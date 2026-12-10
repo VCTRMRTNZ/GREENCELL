@@ -74,6 +74,12 @@ class Antena():
 
         return afegits
 
+    def treure(self, n: int) -> int:
+        trets = min(n, self.canals)
+        self.canals -= trets
+
+        return trets
+
 
 def nivell_de(percentatge: float, llindars=LLINDARS_PER_DEFECTE) -> Nivell:
     mid, high, crit = llindars
