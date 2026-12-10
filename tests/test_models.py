@@ -1,4 +1,4 @@
-from greencell.models import Antena, Nivell, EstatEnergia, Estacio, Admissio
+from greencell.models import Antena, Nivell, EstatEnergia, Estacio, Admissio, FilaAntena, ResultatMostra
 from greencell.models import nivell_de
 import pytest
 
@@ -256,3 +256,12 @@ def test_estacio_nivell_amb_75_per_cent_es_high():
     e = Estacio('034-008-08019-001-01', [a1])
 
     assert e.nivell() == Nivell.HIGH
+
+def test_resultat_mostra_es_pot_crear_sense_avisos():
+    f = FilaAntena('034-008-08019-001-01/001-01', EstatEnergia.ON, Admissio.ADMISSIO, 40, 40.0, Nivell.HIGH, 52.0)
+
+    r = ResultatMostra(1, '034-008-08019-001-01/001-01', [f], 20.0, 20.0, 20.0, 20.0, 20.0, Nivell.LOW)
+
+    assert r.avisos == []
+    assert r.files[0].canals == 40
+    
