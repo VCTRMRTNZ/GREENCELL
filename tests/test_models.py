@@ -1,6 +1,7 @@
 from greencell.models import Antena
 from greencell.models import Nivell
 from greencell.models import nivell_de
+from greencell.models import EstatEnergia
 import pytest
 
 def test_percentatge_amb_40_de_100_es_40():
@@ -35,3 +36,25 @@ def test_antena_nivell_amb_75_de_100_canals_es_high():
     a = Antena('034-008-08019-001-01/001-01', 100, 20.0, 100.0)
     a.canals = 75
     assert a.nivell() == Nivell.HIGH
+
+@pytest.mark.parametrize("canals, esperat", [
+    (0, 20.0),
+    (50, 60.0),
+    (100, 100.0),
+])
+
+def test_potencia_segons_canals(canals, esperat):
+
+    a = Antena('034-008-08019-001-01/001-01', 100, 20.0, 100.0)
+
+    a.canals = canals
+    assert a.potencia() == pytest.approx(esperat)
+
+def test_potencia_antena_off_es_zero():
+
+    a = Antena('034-008-08019-001-01/001-01', 100, 20.0, 100.0)
+    a.canals = 50
+
+    a.estat_energia = EstatEnergia.OFF
+
+    assert a.potencia() == pytest.approx(0.0)
