@@ -1,7 +1,8 @@
 """Models de dades de GreenCell: enums, Antena, Estacio i Resultats"""
 
 from enum import Enum
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from collections import deque
 
 class EstatEnergia(Enum):
     
@@ -79,6 +80,19 @@ class Antena():
         self.canals -= trets
 
         return trets
+
+@dataclass
+class Estacio():
+    id: str
+    antenes: list[Antena]
+
+    finestra: int = 24
+    historial_demanda: deque = field(init=False)
+    historial_ocupacio: deque = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.historial_demanda = deque(maxlen=self.finestra)
+        self.historial_ocupacio = deque(maxlen=self.finestra)
 
 
 def nivell_de(percentatge: float, llindars=LLINDARS_PER_DEFECTE) -> Nivell:
