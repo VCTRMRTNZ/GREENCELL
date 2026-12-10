@@ -58,3 +58,21 @@ def test_potencia_antena_off_es_zero():
     a.estat_energia = EstatEnergia.OFF
 
     assert a.potencia() == pytest.approx(0.0)
+
+
+@pytest.mark.parametrize("canals, limit, esperat", [
+
+    (0, 100, 100),
+    (40, 100, 60),
+    (40, 70, 30),
+    (70, 70, 0),
+    (80, 70, 0),
+    (0, 29, 29),
+])
+
+def test_espai_segons_canals_i_limit(canals, limit, esperat):
+    a = Antena('034-008-08019-001-01/001-01', 100, 20.0, 100.0)
+    a.canals = canals
+
+    assert a.espai(limit) == esperat
+    
