@@ -1,5 +1,5 @@
 from greencell.models import Antena, EstatEnergia, Estacio
-from greencell.consum import potencia_antena, potencia_estacio, energia_mostra
+from greencell.consum import potencia_antena, potencia_estacio, energia_mostra, estalvi_percent
 import pytest
 
 @pytest.mark.parametrize("canals, esperat", [
@@ -57,3 +57,14 @@ def test_potencia_estacio_una_antena_off():
 def test_energia_mostra_en_kwh(potencia_w, mostra_s, esperat):
 
     assert energia_mostra(potencia_w, mostra_s) == pytest.approx(esperat)
+
+@pytest.mark.parametrize("energia_ref, energia_opt, esperat", [
+    (100.0, 80.0, 20.0),
+    (100.0, 100.0, 0.0),
+    (100.0, 120.0, -20.0),
+    (0.0, 0.0, 0.0)
+])
+
+def test_estalvi_percent(energia_ref, energia_opt, esperat):
+
+    assert estalvi_percent(energia_ref, energia_opt) == pytest.approx(esperat)
