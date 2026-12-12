@@ -1,0 +1,14 @@
+{
+  "mostra_s": 5,
+  "finestra": 24,
+  "llindar_mid": 30,
+  "llindar_high": 70,
+  "llindar_crit": 90,
+  "crit_instant": 95,
+  "marge_dormir": 65,
+  "limit_ompliment": 70,
+  "p_desconnexio": 0.027778,
+  "temps_max_no_admissio": 180,
+  "llavor": 42,
+  "espera_s": 1
+}
