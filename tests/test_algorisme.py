@@ -1,7 +1,9 @@
 """Test de l'algorime de Greencell"""
 
 from greencell.models import Antena, Estacio, EstatEnergia, Admissio
-from greencell.algorisme import repartir
+from greencell.algorisme import repartir, aplicar_desconnexions
+
+import random
 
 def creacio_antenes_aux():
 
@@ -74,3 +76,77 @@ def test_repartir_ignora_antenes_que_no_admeten():
     assert e.antenes[0].canals == 0
     assert e.antenes[1].canals == 0
     assert e.antenes[2].canals == 70
+
+def test_desconnexions_amb_probabilitat_zero_no_treu_res():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 50
+    a2.canals = 50
+    a3.canals = 50
+    
+    e = Estacio("E1", [a1, a2, a3])
+
+    r = random.Random(1)
+    p = 0.0
+
+    aplicar_desconnexions(e, r, p)
+
+    assert e.antenes[0].canals == 50
+    assert e.antenes[1].canals == 50
+    assert e.antenes[2].canals == 50
+
+def test_desconnexions_amb_probabilitat_1_ho_treu_tot():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 50
+    a2.canals = 50
+    a3.canals = 50
+    
+    e = Estacio("E1", [a1, a2, a3])
+
+    r = random.Random(1)
+    p = 1.0
+
+    aplicar_desconnexions(e, r, p)
+
+    assert e.antenes[0].canals == 0
+    assert e.antenes[1].canals == 0
+    assert e.antenes[2].canals == 0
+
+def test_desconnexions_amb_la_mateixa_llavor_donen_el_mateix():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 50
+    a2.canals = 50
+    a3.canals = 50
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    b1 = Antena("A1", 100, 20.0, 100.0)
+    b2 = Antena("A2", 100, 20.0, 80.0)
+    b3 = Antena("A3", 100, 20.0, 120.0)
+
+    b1.canals = 50
+    b2.canals = 50
+    b3.canals = 50
+    
+    e2 = Estacio("E2", [b1, b2, b3])
+
+    r1 = random.Random(42)
+    r2 = random.Random(42)
+    p = 0.3
+
+    aplicar_desconnexions(e1, r1, p)
+    aplicar_desconnexions(e2, r2, p)
+
+    assert [a.canals for a in e1.antenes] == [a.canals for a in e2.antenes]
+    assert [a.canals for a in e1.antenes] != [50, 50, 50]
