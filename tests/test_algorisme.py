@@ -23,3 +23,15 @@ def test_repartir_omple_primer_la_mes_eficient():
     assert e.antenes[0].canals == 0
     assert e.antenes[1].canals == 70
     assert e.antenes[2].canals == 0
+
+def test_repartir_fase_2_omple_fins_al_100():
+
+    e = creacio_antenes_aux()
+
+    sobrants = repartir(e, 250, 70)
+
+    assert sobrants == 0
+
+    assert e.antenes[0].canals == 80
+    assert e.antenes[1].canals == 100
+    assert e.antenes[2].canals == 70
