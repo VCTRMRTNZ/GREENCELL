@@ -13,5 +13,10 @@ def repartir(estacio: Estacio, n: int, limit_ompliment: int) -> int:
         posats = a.afegir(cabuts)
         restants -= posats
 
+    for a in candidates:
+        cabuts = min(restants, limit_ompliment)
+        posats = a.afegir(cabuts)
+        restants -= posats
+
     return restants
 
