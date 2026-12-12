@@ -1,6 +1,6 @@
 """Test de l'algorime de Greencell"""
 
-from greencell.models import Antena, Estacio
+from greencell.models import Antena, Estacio, EstatEnergia, Admissio
 from greencell.algorisme import repartir
 
 def creacio_antenes_aux():
@@ -34,4 +34,43 @@ def test_repartir_fase_2_omple_fins_al_100():
 
     assert e.antenes[0].canals == 80
     assert e.antenes[1].canals == 100
+    assert e.antenes[2].canals == 70
+
+def test_repartir_demanda_sense_cobrir():
+
+    e = creacio_antenes_aux()
+
+    sobrants = repartir(e, 320, 70)
+
+    assert sobrants == 20
+
+    assert e.antenes[0].canals == 100
+    assert e.antenes[1].canals == 100
+    assert e.antenes[2].canals == 100
+
+def test_repartir_ordena_per_pendent():
+
+    e = creacio_antenes_aux()
+    
+    repartir(e, 120, 70)
+
+    assert e.antenes[0].canals == 50
+    assert e.antenes[1].canals == 70
+    assert e.antenes[2].canals == 0
+
+def test_repartir_ignora_antenes_que_no_admeten():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.estat_energia = EstatEnergia.OFF
+    a2.admissio = Admissio.NO_ADMISSIO
+    
+    e = Estacio("E1", [a1, a2, a3])
+
+    repartir(e, 70, 70)
+
+    assert e.antenes[0].canals == 0
+    assert e.antenes[1].canals == 0
     assert e.antenes[2].canals == 70
