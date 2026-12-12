@@ -16,5 +16,16 @@ def llegir_antenes(ruta):
             )
             antenes.append(antena)
     return antenes
+
 def id_estacio(id_antena):
     return id_antena.split("/")[0]
+
+def agrupar_per_estacio(antenes):
+    grups = {}
+    for antena in antenes:
+        estacio = id_estacio(antena.id)
+        if estacio in grups:
+            grups[estacio].append(antena)
+        else:
+            grups[estacio]=[antena]
+    return grups
