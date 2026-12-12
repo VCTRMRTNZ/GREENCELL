@@ -1,6 +1,7 @@
 """Algorisme de Greencell"""
 
 from greencell.models import Estacio, EstatEnergia, Admissio
+import random
 
 def repartir(estacio: Estacio, n: int, limit_ompliment: int) -> int:
 
@@ -20,3 +21,7 @@ def repartir(estacio: Estacio, n: int, limit_ompliment: int) -> int:
 
     return restants
 
+def aplicar_desconnexions(estacio, rng, p_desconnexio) -> None:
+    for a in estacio.antenes_en(EstatEnergia.ON):
+        caigudes = sum(1 for _ in range(a.canals) if rng.random() < p_desconnexio)
+        a.treure(caigudes)
