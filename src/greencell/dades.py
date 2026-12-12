@@ -16,4 +16,5 @@ def llegir_antenes(ruta):
             )
             antenes.append(antena)
     return antenes
-    
+def id_estacio(id_antena):
+    return id_antena.split("/")[0]
