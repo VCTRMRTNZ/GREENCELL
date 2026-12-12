@@ -1,7 +1,7 @@
 """Test de l'algorime de Greencell"""
 
 from greencell.models import Antena, Estacio, EstatEnergia, Admissio
-from greencell.algorisme import repartir, aplicar_desconnexions
+from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells
 
 import random
 
@@ -150,3 +150,45 @@ def test_desconnexions_amb_la_mateixa_llavor_donen_el_mateix():
 
     assert [a.canals for a in e1.antenes] == [a.canals for a in e2.antenes]
     assert [a.canals for a in e1.antenes] != [50, 50, 50]
+
+def test_calcular_nivells_afegeix_el_percentatge_a_lhistorial():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 50
+    a2.canals = 50
+    a3.canals = 50
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    calcular_nivells(e1, {})
+
+    assert list(e1.historial_ocupacio) == [50.0]
+
+def test_calcular_nievlls_respecta_la_finestra():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 50
+    a2.canals = 50
+    a3.canals = 50
+    
+    e1 = Estacio("E1", [a1, a2, a3], finestra=2)
+
+    for a in e1.antenes:
+        a.canals = 30
+    calcular_nivells(e1, {})
+
+    for a in e1.antenes:
+        a.canals = 50
+    calcular_nivells(e1, {})
+
+    for a in e1.antenes:
+        a.canals = 80
+    calcular_nivells(e1, {})
+
+    assert list(e1.historial_ocupacio) == [50.0, 80.0]
