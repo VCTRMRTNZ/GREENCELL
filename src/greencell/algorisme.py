@@ -1,0 +1,29 @@
+"""Algorisme de Greencell"""
+
+from greencell.models import Estacio, EstatEnergia, Admissio
+
+def repartir(estacio: Estacio, n: int, limit_ompliment: int) -> int:
+
+    candidates = sorted(estacio.antenes_en(EstatEnergia.ON, Admissio.ADMISSIO), key= lambda a: a.pendent())
+
+    restants = n
+
+    for a in candidates:
+        cabuts = min(restants, a.espai(limit_ompliment))
+        posats = a.afegir(cabuts)
+        restants -= posats
+
+    for a in candidates:
+        cabuts = min(restants, limit_ompliment)
+        posats = a.afegir(cabuts)
+        restants -= posats
+
+    return restants
+
+def aplicar_desconnexions(estacio, rng, p_desconnexio) -> None:
+    for a in estacio.antenes_en(EstatEnergia.ON):
+        caigudes = sum(1 for _ in range(a.canals) if rng.random() < p_desconnexio)
+        a.treure(caigudes)
+
+def calcular_nivells(estacio, parametres) -> None:
+    return estacio.historial_ocupacio.append(estacio.percentatge())
