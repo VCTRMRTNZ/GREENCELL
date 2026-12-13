@@ -134,8 +134,8 @@ Una fila per antena dins d'un `ResultatMostra`. Tots els camps són obligatoris.
 | | `energia_mostra(potencia_w, mostra_s)` | `float` en kWh |
 | | `estalvi_percent(energia_ref, energia_opt)` | `float` |
 | `algorisme.py` (Víctor) | `aplicar_desconnexions(estacio, rng, p_desconnexio)` | `None` |
-| | `repartir(estacio, n, limit_ompliment)` | `int` amb els canals sense col·locar |
-| | `calcular_nivells(estacio, parametres)` | `None`; actualitza l'estat de l'estació |
+| | `repartir(estacio, n, limit_ompliment)` | `int` amb els canals sense col·locar; només usa antenes ON i ADMISSIO, per pendent creixent; fase 1 fins al `limit_ompliment` i fase 2 fins al 100 % |
+| | `calcular_nivells(estacio, parametres)` | `None`; afegeix el percentatge de l'estació a `historial_ocupacio`. La demanda `D` l'afegeix el simulador a `historial_demanda`. `parametres` no s'usa encara (reservat per a la regla 5A) |
 | `simulador.py` (Víctor) | `simular(estacions, mostres, parametres, rng)` | generador de `ResultatMostra` |
 | `informes.py` (Kevin) | `construir_informe(resultat)` | `str` amb colors; no imprimeix |
 | | `desar_csv(resultats, ruta)` | `None` |
@@ -176,3 +176,7 @@ Un fitxer `tests/test_<modul>.py` per mòdul; funcions `test_<què>_<resultat>`,
 - Comentari en català, en imperatiu, sense punt final.
 - Commits separats per al codi (`ADD`) i per als tests (`TEST`).
 - Exemple: `ADD[src/greencell/consum.py]: afegeix potencia_estacio`.
+
+## 7. Regles del domini
+
+- Una estació mai es queda sense antenes: encara que no hi hagi connexions, ha de quedar com a mínim una antena `ON`. (Aplica a l'apagat; queda per a l'entrega final.)
