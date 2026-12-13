@@ -29,3 +29,15 @@ def agrupar_per_estacio(antenes):
         else:
             grups[estacio]=[antena]
     return grups
+
+def llegir_mostres(ruta,antenes):
+    mostres = {}
+    with open(ruta, encoding="utf8",newline="") as fitxer:
+        for fila in csv.DictReader(fitxer):
+            temps = int(fila["temps_s"])
+            id_antena = fila["id_antena"]
+            canals_utilitzats = int(fila["canals_utilitzats"])
+            if temps not in mostres:
+                mostres[temps] = {}
+            mostres[temps][id_antena]= canals_utilitzats
+    return mostres
