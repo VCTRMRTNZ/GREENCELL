@@ -11,4 +11,12 @@ def ajustar_a_demanda(estacio, demanda, limit_ompliment, rng) -> int:
     diferencia = demanda - actuals
     if diferencia>0:
         return repartir(estacio, diferencia, limit_ompliment)
-    return 0
+    elif diferencia == 0:
+        return 0
+    else:
+        for _ in range(-diferencia):
+            candidates = [a for a in estacio.antenes_en(EstatEnergia.ON) if a.canals > 0]
+            a = rng.choice(candidates)
+            a.treure(1)
+        return 0
+        
