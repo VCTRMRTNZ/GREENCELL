@@ -1,8 +1,8 @@
 """Tests de simulació"""
 
-from greencell.models import Antena, Estacio, EstatEnergia
+from greencell.models import Antena, Estacio, EstatEnergia, FilaAntena, Nivell
 from greencell.algorisme import repartir
-from greencell.simulador import demanda_estacio, ajustar_a_demanda, potencia_referencia
+from greencell.simulador import demanda_estacio, ajustar_a_demanda, potencia_referencia, files_estacio
 import random, pytest
 
 def creacio_antenes_aux():
@@ -155,3 +155,30 @@ def test_potencia_referencia_ignora_lestat_actual():
     assert potencia_referencia(e1, mostra) == pytest.approx(180.0)
     assert a2.estat_energia == EstatEnergia.OFF
     assert a1.canals == 70
+
+def test_files_estacio_una_fila_per_antena():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 50
+    a2.canals = 0
+    a2.estat_energia = EstatEnergia.OFF
+    a3.canals = 100
+
+    e = Estacio("E1", [a1, a2, a3])
+
+    files = files_estacio(e)
+
+    assert len(files) == 3
+    assert files[0].id_antena == "A1"
+    assert files[0].canals == 50
+    assert files[0].nivell == Nivell.MID
+    assert files[0].potencia_w == pytest.approx(60.0)
+
+    assert files[1].estat_energia == EstatEnergia.OFF
+    assert files[1].potencia_w == pytest.approx(0.0)
+
+    assert files[2].nivell == Nivell.CRIT
+    assert files[2].potencia_w == pytest.approx(120.0)
