@@ -20,3 +20,16 @@ def desar_csv(resultats, ruta):
                     resultat.energia_ref_kwh, resultat.energia_opt_kwh,
                     resultat.estalvi_percent, avisos,
                 ])
+
+COLORS = {"LOW": "\033[92m", "MID": "\033[93m", "HIGH": "\033[33m", "CRIT": "\033[91m"}
+RESET = "\033[0m"
+
+def construir_informe(resultat):
+    color = COLORS[resultat.nivell_estacio.value]
+    linies = []
+    linies.append(f"Estació {resultat.id_estacio} - t = {resultat.temps_s} s")
+    linies.append(f"{color}Nivell: {resultat.nivell_estacio.value}{RESET}")
+    linies.append(f"Estalvi: {resultat.estalvi_percent:.1f} %")
+    for fila in resultat.files:
+        linies.append(f"{fila.id_antena}  {fila.canals} canals  {fila.potencia_w:.1f} W")
+    return "\n".join(linies)
