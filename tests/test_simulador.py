@@ -61,3 +61,72 @@ def test_ajustar_a_demanda_nomes_reparteix_la_diferencia():
     assert e.antenes[0].canals == 30
     assert e.antenes[1].canals == 70
     assert e.antenes[2].canals == 0
+
+def test_ajustar_a_demanda_treu_canals_quan_sobren():
+    
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 50
+    a2.canals = 50
+    a3.canals = 50
+
+    e = Estacio("E1", [a1, a2, a3])
+
+    r = random.Random(1)
+    sobrants = ajustar_a_demanda(e, 120, 70, r)
+
+    assert sobrants == 0
+    assert sum(a.canals for a in e.antenes) == 120
+
+def test_ajustar_a_demanda_amb_demanda_zero_buida_lestacio():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 50
+    a2.canals = 50
+    a3.canals = 50
+
+    e = Estacio("E1", [a1, a2, a3])
+
+    r = random.Random(1)
+    sobrants = ajustar_a_demanda(e, 0, 70, r)
+
+    assert sobrants == 0
+    assert e.antenes[0].canals == 0
+    assert e.antenes[1].canals == 0
+    assert e.antenes[2].canals == 0
+
+def test_ajustar_a_demanda_treure_amb_la_mateixa_llavor_es_igual():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 50
+    a2.canals = 50
+    a3.canals = 50
+
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    b1 = Antena("B1", 100, 20.0, 100.0)
+    b2 = Antena("B2", 100, 20.0, 80.0)
+    b3 = Antena("B3", 100, 20.0, 120.0)
+
+    b1.canals = 50
+    b2.canals = 50
+    b3.canals = 50
+
+    e2 = Estacio("E2", [b1, b2, b3])
+
+    r1 = random.Random(7)
+    ajustar_a_demanda(e1, 120, 70, r1)
+
+    r2 = random.Random(7)
+    ajustar_a_demanda(e2, 120, 70, r2)
+
+    assert [a.canals for a in e1.antenes] == [a.canals for a in e2.antenes]
+
