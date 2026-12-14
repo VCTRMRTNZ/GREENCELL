@@ -1,6 +1,6 @@
 """Simulació utilitzant mètodes i dades"""
 
-from greencell.models import Estacio, Antena, EstatEnergia
+from greencell.models import Estacio, Antena, EstatEnergia, FilaAntena
 from greencell.algorisme import repartir
 from greencell.consum import potencia_antena
 from dataclasses import replace
@@ -25,3 +25,7 @@ def ajustar_a_demanda(estacio, demanda, limit_ompliment, rng) -> int:
 def potencia_referencia(estacio, mostra) -> float:
 
     return sum(potencia_antena(replace(a, canals=mostra[a.id], estat_energia=EstatEnergia.ON)) for a in estacio.antenes)
+
+def files_estacio(estacio) -> list[FilaAntena]:
+    a = [FilaAntena(id_antena=a.id, estat_energia=a.estat_energia, admissio=a.admissio, canals=a.canals, percentatge=a.percentatge(), nivell=a.nivell(), potencia_w=a.potencia()) for a in estacio.antenes]
+    return a
