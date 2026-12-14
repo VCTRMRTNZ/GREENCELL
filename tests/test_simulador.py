@@ -1,9 +1,9 @@
 """Tests de simulació"""
 
-from greencell.models import Antena, Estacio
+from greencell.models import Antena, Estacio, EstatEnergia
 from greencell.algorisme import repartir
-from greencell.simulador import demanda_estacio, ajustar_a_demanda
-import random
+from greencell.simulador import demanda_estacio, ajustar_a_demanda, potencia_referencia
+import random, pytest
 
 def creacio_antenes_aux():
 
@@ -130,3 +130,28 @@ def test_ajustar_a_demanda_treure_amb_la_mateixa_llavor_es_igual():
 
     assert [a.canals for a in e1.antenes] == [a.canals for a in e2.antenes]
 
+def test_potencia_referencia_usa_els_canals_del_fitxer():
+
+    e = creacio_antenes_aux()
+
+    mostra = {"A1": 50, "A2": 50, "A3": 50}
+
+    assert potencia_referencia(e, mostra) == pytest.approx(180.0)
+
+def test_potencia_referencia_ignora_lestat_actual():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 70
+    a2.canals = 0
+    a2.estat_energia = EstatEnergia.OFF
+
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    mostra = {"A1": 50, "A2": 50, "A3": 50}
+
+    assert potencia_referencia(e1, mostra) == pytest.approx(180.0)
+    assert a2.estat_energia == EstatEnergia.OFF
+    assert a1.canals == 70
