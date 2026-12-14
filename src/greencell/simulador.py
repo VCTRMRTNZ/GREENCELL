@@ -2,6 +2,8 @@
 
 from greencell.models import Estacio, Antena, EstatEnergia
 from greencell.algorisme import repartir
+from greencell.consum import potencia_antena
+from dataclasses import replace
 
 def demanda_estacio(estacio, mostra) -> int:
     return sum(mostra[a.id] for a in estacio.antenes)
@@ -19,4 +21,7 @@ def ajustar_a_demanda(estacio, demanda, limit_ompliment, rng) -> int:
             a = rng.choice(candidates)
             a.treure(1)
         return 0
-        
+
+def potencia_referencia(estacio, mostra) -> float:
+
+    return sum(potencia_antena(replace(a, canals=mostra[a.id], estat_energia=EstatEnergia.ON)) for a in estacio.antenes)
