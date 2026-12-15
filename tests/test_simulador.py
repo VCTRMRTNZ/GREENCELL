@@ -1,8 +1,7 @@
 """Tests de simulació"""
 
-from greencell.models import Antena, Estacio, EstatEnergia, FilaAntena, Nivell
-from greencell.algorisme import repartir
-from greencell.simulador import demanda_estacio, ajustar_a_demanda, potencia_referencia, files_estacio
+from greencell.models import Antena, Estacio, EstatEnergia, Nivell
+from greencell.simulador import demanda_estacio, ajustar_a_demanda, potencia_referencia, files_estacio, simular_mostra
 import random, pytest
 
 def creacio_antenes_aux():
@@ -182,3 +181,33 @@ def test_files_estacio_una_fila_per_antena():
 
     assert files[2].nivell == Nivell.CRIT
     assert files[2].potencia_w == pytest.approx(120.0)
+
+def test_simular_mostra_calcula_un_cas_a_ma():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 0
+    a2.canals = 0
+    a3.canals = 0
+
+    e = Estacio("E1", [a1, a2, a3])
+
+    mostra = {"A1": 40, "A2": 40, "A3": 40}
+
+    parametres = {"p_desconnexio": 0.0, "limit_ompliment": 70, "mostra_s": 3600}
+    rng = random.Random(1)
+
+    r = simular_mostra(e, mostra, 0, parametres, rng, 0.0, 0.0)
+
+    assert r.temps_s == 0
+    assert r.id_estacio == "E1"
+    assert len(r.files) == 3
+    assert r.potencia_w == pytest.approx(142.0)
+    assert r.potencia_ref_w == pytest.approx(156.0)
+    assert r.energia_opt_kwh == pytest.approx(0.142)
+    assert r.energia_ref_kwh == pytest.approx(0.156)
+    assert r.estalvi_percent == pytest.approx(8.974, rel=1e-3)
+    assert r.nivell_estacio == Nivell.MID
+    assert r.avisos == []
