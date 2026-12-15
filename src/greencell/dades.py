@@ -1,5 +1,5 @@
 import csv
-from greencell.models import Antena
+from greencell.models import Antena, Estacio
 
 class ErrorDades(Exception):
     pass
@@ -28,7 +28,11 @@ def agrupar_per_estacio(antenes):
             grups[estacio].append(antena)
         else:
             grups[estacio]=[antena]
-    return grups
+            
+    estacions = {}
+    for id_est, llista in grups.items():
+        estacions[id_est] = Estacio(id_est, llista)
+    return estacions
 
 def llegir_mostres(ruta,antenes):
     mostres = {}
