@@ -141,7 +141,7 @@ class ResultatMostra():
     id_estacio: str
     files: list[FilaAntena]
     potencia_w: float
-    potencia_ref_W: float
+    potencia_ref_w: float
     energia_opt_kwh: float
     energia_ref_kwh: float
     estalvi_percent: float

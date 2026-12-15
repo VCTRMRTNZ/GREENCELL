@@ -1,0 +1,238 @@
+"""Tests de simulació"""
+
+from greencell.models import Antena, Estacio, EstatEnergia, Nivell
+from greencell.simulador import demanda_estacio, ajustar_a_demanda, potencia_referencia, files_estacio, simular_mostra, simular
+import random, pytest
+
+def creacio_antenes_aux():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    e = Estacio("E1", [a1, a2, a3])
+
+    return e
+
+def test_demanda_estacio_suma_les_antenes_de_lestacio():
+
+    e = creacio_antenes_aux()
+
+    mostra = {"A1": 30, "A2": 20, "A3": 10, "ALTRA": 99}
+    assert demanda_estacio(e, mostra) == 60
+
+def test_ajustar_a_demanda_reparteix_quan_falten_canals():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 0
+    a2.canals = 0
+    a3.canals = 0
+
+    e = Estacio("E1", [a1, a2, a3])
+
+    r = random.Random(1)
+    sobrants = ajustar_a_demanda(e, 70, 70, r)
+
+    assert sobrants == 0
+    assert e.antenes[0].canals == 0
+    assert e.antenes[1].canals == 70
+    assert e.antenes[2].canals == 0
+
+def test_ajustar_a_demanda_nomes_reparteix_la_diferencia():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 0
+    a2.canals = 70
+    a3.canals = 0
+
+    e = Estacio("E1", [a1, a2, a3])
+
+    r = random.Random(1)
+    sobrants = ajustar_a_demanda(e, 100, 70, r)
+
+    assert sobrants == 0
+    assert e.antenes[0].canals == 30
+    assert e.antenes[1].canals == 70
+    assert e.antenes[2].canals == 0
+
+def test_ajustar_a_demanda_treu_canals_quan_sobren():
+    
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 50
+    a2.canals = 50
+    a3.canals = 50
+
+    e = Estacio("E1", [a1, a2, a3])
+
+    r = random.Random(1)
+    sobrants = ajustar_a_demanda(e, 120, 70, r)
+
+    assert sobrants == 0
+    assert sum(a.canals for a in e.antenes) == 120
+
+def test_ajustar_a_demanda_amb_demanda_zero_buida_lestacio():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 50
+    a2.canals = 50
+    a3.canals = 50
+
+    e = Estacio("E1", [a1, a2, a3])
+
+    r = random.Random(1)
+    sobrants = ajustar_a_demanda(e, 0, 70, r)
+
+    assert sobrants == 0
+    assert e.antenes[0].canals == 0
+    assert e.antenes[1].canals == 0
+    assert e.antenes[2].canals == 0
+
+def test_ajustar_a_demanda_treure_amb_la_mateixa_llavor_es_igual():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 50
+    a2.canals = 50
+    a3.canals = 50
+
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    b1 = Antena("B1", 100, 20.0, 100.0)
+    b2 = Antena("B2", 100, 20.0, 80.0)
+    b3 = Antena("B3", 100, 20.0, 120.0)
+
+    b1.canals = 50
+    b2.canals = 50
+    b3.canals = 50
+
+    e2 = Estacio("E2", [b1, b2, b3])
+
+    r1 = random.Random(7)
+    ajustar_a_demanda(e1, 120, 70, r1)
+
+    r2 = random.Random(7)
+    ajustar_a_demanda(e2, 120, 70, r2)
+
+    assert [a.canals for a in e1.antenes] == [a.canals for a in e2.antenes]
+
+def test_potencia_referencia_usa_els_canals_del_fitxer():
+
+    e = creacio_antenes_aux()
+
+    mostra = {"A1": 50, "A2": 50, "A3": 50}
+
+    assert potencia_referencia(e, mostra) == pytest.approx(180.0)
+
+def test_potencia_referencia_ignora_lestat_actual():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 70
+    a2.canals = 0
+    a2.estat_energia = EstatEnergia.OFF
+
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    mostra = {"A1": 50, "A2": 50, "A3": 50}
+
+    assert potencia_referencia(e1, mostra) == pytest.approx(180.0)
+    assert a2.estat_energia == EstatEnergia.OFF
+    assert a1.canals == 70
+
+def test_files_estacio_una_fila_per_antena():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 50
+    a2.canals = 0
+    a2.estat_energia = EstatEnergia.OFF
+    a3.canals = 100
+
+    e = Estacio("E1", [a1, a2, a3])
+
+    files = files_estacio(e)
+
+    assert len(files) == 3
+    assert files[0].id_antena == "A1"
+    assert files[0].canals == 50
+    assert files[0].nivell == Nivell.MID
+    assert files[0].potencia_w == pytest.approx(60.0)
+
+    assert files[1].estat_energia == EstatEnergia.OFF
+    assert files[1].potencia_w == pytest.approx(0.0)
+
+    assert files[2].nivell == Nivell.CRIT
+    assert files[2].potencia_w == pytest.approx(120.0)
+
+def test_simular_mostra_calcula_un_cas_a_ma():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 0
+    a2.canals = 0
+    a3.canals = 0
+
+    e = Estacio("E1", [a1, a2, a3])
+
+    mostra = {"A1": 40, "A2": 40, "A3": 40}
+
+    parametres = {"p_desconnexio": 0.0, "limit_ompliment": 70, "mostra_s": 3600}
+    rng = random.Random(1)
+
+    r = simular_mostra(e, mostra, 0, parametres, rng, 0.0, 0.0)
+
+    assert r.temps_s == 0
+    assert r.id_estacio == "E1"
+    assert len(r.files) == 3
+    assert r.potencia_w == pytest.approx(142.0)
+    assert r.potencia_ref_w == pytest.approx(156.0)
+    assert r.energia_opt_kwh == pytest.approx(0.142)
+    assert r.energia_ref_kwh == pytest.approx(0.156)
+    assert r.estalvi_percent == pytest.approx(8.974, rel=1e-3)
+    assert r.nivell_estacio == Nivell.MID
+    assert r.avisos == []
+
+def test_simular_acumula_lenergia_entre_mostres():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 0
+    a2.canals = 0
+    a3.canals = 0
+
+    e = Estacio("E1", [a1, a2, a3])
+    estacions = {"E1": e}
+
+    mostres = {0: {"A1": 40, "A2": 40, "A3": 40}, 5: {"A1": 40, "A2": 40, "A3": 40}, 10: {"A1": 40, "A2": 40, "A3": 40}}
+
+    parametres = {"p_desconnexio": 0.0, "limit_ompliment": 70, "mostra_s": 3600}
+    rng = random.Random(1)
+
+    resultats = list(simular(estacions, mostres, parametres, rng))
+
+    assert len(resultats) == 3
+    assert [r.temps_s for r in resultats] == [0, 5, 10]
+    assert resultats[2].energia_opt_kwh == pytest.approx(0.426)
+    assert resultats[2].energia_ref_kwh == pytest.approx(0.468)
