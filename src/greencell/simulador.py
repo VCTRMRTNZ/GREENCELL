@@ -57,3 +57,15 @@ def simular_mostra(estacio, mostra, temps_s, parametres, rng, energia_ref_acum, 
     nivell_estacio=estacio.nivell(),
     avisos=avisos,
 )
+
+def simular(estacions, mostres, parametres, rng):
+    ref_acum = {e.id: 0.0 for e in estacions.values()}
+    opt_acum = {e.id: 0.0 for e in estacions.values()}
+
+    for temps_s in sorted(mostres):
+        mostra = mostres[temps_s]
+        for estacio in estacions.values():
+            r = simular_mostra(estacio, mostra, temps_s, parametres, rng, ref_acum[estacio.id], opt_acum[estacio.id])
+            ref_acum[estacio.id] = r.energia_ref_kwh
+            opt_acum[estacio.id] = r.energia_opt_kwh
+            yield r
