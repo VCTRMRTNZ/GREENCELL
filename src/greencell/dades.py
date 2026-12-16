@@ -35,8 +35,11 @@ def llegir_antenes(ruta):
 
                 id_estacio(id_antena)
 
-                if canals_totals < 0 or potencia_min < 0 or potencia_max < 0:
-                    raise ErrorDades("Els valors no poden ser negatius")
+                if canals_totals <= 0:
+                    raise ErrorDades("Una antena ha de tenir almenys un canal")
+
+                if potencia_min < 0 or potencia_max < 0:
+                    raise ErrorDades("Les potències no poden ser negatives")
 
                 if potencia_max < potencia_min:
                     raise ErrorDades("La potencia màxima no pot ser inferior a la mínima")
@@ -121,5 +124,14 @@ def llegir_mostres(ruta, antenes):
 
     if not mostres:
         raise ErrorDades("El fitxer de mostres està buit")
+
+    ids_esperats = set(antenes_per_id)
+
+    for temps, mostres_instant in mostres.items():
+        ids_rebuts = set(mostres_instant)
+        ids_faltants = ids_esperats - ids_rebuts
+
+        if ids_faltants:
+            raise ErrorDades(f"Falten mostres per a algunes antenes a l'instant {temps}")
 
     return mostres

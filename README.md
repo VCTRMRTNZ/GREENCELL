@@ -3,13 +3,13 @@
 **Autors:** Víctor Martínez i Kevin Montecinos
 **Assignatura:** Fonaments d'Enginyeria del Software - UAB 26/27
 
-**Estat:** En desenvolupament
+**Estat:** Beta
 
 ## 1. Descripció del projecte
 
 GreenCell és un analitzador del consum energètic d'equips de comunicació en estacions base.
 
-L'MVP és un simulador de terminal que llegeix la configuració de les antenes i les mostres de demanda mitjançant fitxers CSV, reparteix la càrrega prioritzant les antenes més eficients, desconnecta les que no necessiten donar servei i compara el consum energètic amb un escenari de referència en què totes les antenes estan actives.
+L'MVP és un simulador de terminal que llegeix la configuració de les antenes i les mostres de demanda mitjançant fitxers CSV, reparteix la càrrega prioritzant les antenes més eficients i compara el consum energètic amb un escenari de referència en què totes les antenes estan actives.
 
 ## 2. Requisits
 
@@ -115,22 +115,25 @@ config/parametres.json
 Aquest fitxer conté, entre d'altres:
 
 - `mostra_s`: durada de cada mostra.
-- `finestra`: mida de la finestra d'historial.
-- `llindar_mid`, `llindar_high` i `llindar_crit`: llindars d'ocupació.
-- `crit_instant`: llindar crític instantani.
-- `marge_dormir`: marge per gestionar el descans de les antenes.
 - `limit_ompliment`: límit de la primera fase de repartiment.
 - `p_desconnexio`: probabilitat de desconnexió.
-- `temps_max_no_admissio`: temps màxim sense admissió.
 - `llavor`: llavor aleatòria.
-- `espera_s`: espera configurada.
+- `espera_s`: espera configurada entre mostres.
+
+Els paràmetres següents queden **reservats per al final** i encara no s'utilitzen en la implementació actual:
+
+- `finestra`
+- `llindar_mid`, `llindar_high` i `llindar_crit`
+- `crit_instant`
+- `marge_dormir`
+- `temps_max_no_admissio`
 
 ## 6. Execució
 
 Des de la carpeta arrel del projecte, executa:
 
 ```bash
-python -m greencell.main
+python -m greencell.main --espera 0
 ```
 
 Per defecte, l'aplicació utilitza:
@@ -138,7 +141,11 @@ Per defecte, l'aplicació utilitza:
 - Configuració: `config/parametres.json`
 - Dades: `data/`
 - Llavor: la definida al fitxer de configuració.
-- Espera entre mostres: 0 segons.
+- Espera entre mostres: el valor de `espera_s` definit al fitxer de configuració (actualment, 1 segon).
+
+Si no s'indica `--espera`, la simulació utilitza el valor configurat a `espera_s`. Amb una espera d'1 segon i 360 mostres, l'execució pot durar aproximadament 6 minuts.
+
+Si s'indica `--espera 0`, la simulació s'executa sense pauses entre mostres.
 
 ### Arguments disponibles
 

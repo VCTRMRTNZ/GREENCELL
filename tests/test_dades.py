@@ -182,7 +182,7 @@ def test_llegir_mostres_id_incorrecte(tmp_path):
 
     with pytest.raises(ErrorDades):
         llegir_mostres(ruta, [])
-        
+
 def test_agrupar_per_estacio():
     antenes = [
         Antena("EST01/ANT01", 100, 10, 50),
@@ -195,3 +195,39 @@ def test_agrupar_per_estacio():
     assert len(estacions) == 2
     assert len(estacions["EST01"].antenes) == 2
     assert len(estacions["EST02"].antenes) == 1
+
+
+def test_llegir_antenes_canals_totals_zero(tmp_path):
+    ruta = tmp_path / "antenes.csv"
+    ruta.write_text(
+        "id_antena,canals_totals,potencia_min_w,potencia_max_w\n"
+        "EST01/ANT01,0,10,50\n",
+        encoding="utf-8"
+    )
+
+    with pytest.raises(ErrorDades):
+        llegir_antenes(ruta)
+
+
+def test_llegir_mostres_instant_amb_antena_faltant(tmp_path):
+    ruta_antenes = tmp_path / "antenes.csv"
+    ruta_antenes.write_text(
+        "id_antena,canals_totals,potencia_min_w,potencia_max_w\n"
+        "EST01/ANT01,100,10,50\n"
+        "EST01/ANT02,100,10,50\n",
+        encoding="utf-8"
+    )
+
+    antenes = llegir_antenes(ruta_antenes)
+
+    ruta = tmp_path / "mostres.csv"
+    ruta.write_text(
+        "temps_s,id_antena,canals_utilitzats\n"
+        "0,EST01/ANT01,40\n"
+        "5,EST01/ANT01,50\n"
+        "5,EST01/ANT02,60\n",
+        encoding="utf-8"
+    )
+
+    with pytest.raises(ErrorDades):
+        llegir_mostres(ruta, antenes)

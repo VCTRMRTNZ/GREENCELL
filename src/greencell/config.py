@@ -30,6 +30,9 @@ def carregar_parametres(ruta):
     except FileNotFoundError:
         raise ErrorConfig("No s'ha trobat el fitxer de configuració")
 
+    except OSError as error:
+        raise ErrorConfig(f"No s'ha pogut llegir el fitxer de configuració: {error}")
+
     except json.JSONDecodeError:
         raise ErrorConfig("El fitxer de configuració no és un JSON vàlid")
 
@@ -41,16 +44,13 @@ def carregar_parametres(ruta):
         if clau not in parametres:
             raise ErrorConfig(f"Falta la clau: {clau}")
 
-    # Paràmetres que han de ser enters
     tipus_enters = [
         "mostra_s",
         "finestra",
         "temps_max_no_admissio",
         "llavor",
-        "espera_s",
     ]
 
-    # Paràmetres que han de ser numèrics
     tipus_numerics = [
         "llindar_mid",
         "llindar_high",
@@ -59,6 +59,7 @@ def carregar_parametres(ruta):
         "marge_dormir",
         "limit_ompliment",
         "p_desconnexio",
+        "espera_s",
     ]
 
     for clau in tipus_enters:
