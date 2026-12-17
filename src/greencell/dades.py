@@ -1,47 +1,137 @@
 import csv
 from greencell.models import Antena, Estacio
 
+
 class ErrorDades(Exception):
     pass
 
-def llegir_antenes(ruta):
-    antenes = []
-    with open(ruta, encoding = "utf-8",newline="") as fitxer:
-        for fila in csv.DictReader(fitxer):
-            antena = Antena(
-                fila["id_antena"],
-                int(fila["canals_totals"]),
-                float(fila["potencia_min_w"]),
-                float(fila["potencia_max_w"]),
-            )
-            antenes.append(antena)
-    return antenes
 
 def id_estacio(id_antena):
-    return id_antena.split("/")[0]
+    parts = id_antena.split("/")
+
+    if len(parts) != 2:
+        raise ErrorDades("ID d'antena mal format")
+
+    if not parts[0].strip() or not parts[1].strip():
+        raise ErrorDades("ID d'antena mal format")
+
+    return parts[0].strip()
+
+
+def llegir_antenes(ruta):
+    antenes = []
+
+    try:
+        with open(ruta, encoding="utf-8", newline="") as fitxer:
+            for fila in csv.DictReader(fitxer):
+                try:
+                    id_antena = fila["id_antena"].strip()
+                    canals_totals = int(fila["canals_totals"])
+                    potencia_min = float(fila["potencia_min_w"])
+                    potencia_max = float(fila["potencia_max_w"])
+
+                except (ValueError, KeyError, TypeError):
+                    raise ErrorDades("Dades d'antena incorrectes")
+
+                id_estacio(id_antena)
+
+                if canals_totals <= 0:
+                    raise ErrorDades("Una antena ha de tenir almenys un canal")
+
+                if potencia_min < 0 or potencia_max < 0:
+                    raise ErrorDades("Les potències no poden ser negatives")
+
+                if potencia_max < potencia_min:
+                    raise ErrorDades("La potencia màxima no pot ser inferior a la mínima")
+
+                antena = Antena(
+                    id_antena,
+                    canals_totals,
+                    potencia_min,
+                    potencia_max,
+                )
+                antenes.append(antena)
+
+    except OSError as error:
+        raise ErrorDades(f"No s'ha pogut llegir el fitxer d'antenes: {error}")
+
+    except csv.Error as error:
+        raise ErrorDades(f"Error en el CSV d'antenes: {error}")
+
+    if not antenes:
+        raise ErrorDades("El fitxer d'antenes està buit")
+
+    return antenes
+
 
 def agrupar_per_estacio(antenes):
     grups = {}
+
     for antena in antenes:
         estacio = id_estacio(antena.id)
-        if estacio in grups:
-            grups[estacio].append(antena)
-        else:
-            grups[estacio]=[antena]
-            
+
+        if estacio not in grups:
+            grups[estacio] = []
+
+        grups[estacio].append(antena)
+
     estacions = {}
+
     for id_est, llista in grups.items():
         estacions[id_est] = Estacio(id_est, llista)
+
     return estacions
 
-def llegir_mostres(ruta,antenes):
+
+def llegir_mostres(ruta, antenes):
     mostres = {}
-    with open(ruta, encoding="utf8",newline="") as fitxer:
-        for fila in csv.DictReader(fitxer):
-            temps = int(fila["temps_s"])
-            id_antena = fila["id_antena"]
-            canals_utilitzats = int(fila["canals_utilitzats"])
-            if temps not in mostres:
-                mostres[temps] = {}
-            mostres[temps][id_antena]= canals_utilitzats
+    antenes_per_id = {a.id: a for a in antenes}
+
+    try:
+        with open(ruta, encoding="utf-8", newline="") as fitxer:
+            for fila in csv.DictReader(fitxer):
+                try:
+                    temps = int(fila["temps_s"])
+                    id_antena = fila["id_antena"].strip()
+                    canals_utilitzats = int(fila["canals_utilitzats"])
+
+                except (ValueError, KeyError, TypeError):
+                    raise ErrorDades("Valors de mostra incorrectes")
+
+                id_estacio(id_antena)
+
+                antena = antenes_per_id.get(id_antena)
+
+                if antena is None:
+                    raise ErrorDades("Antena inexistent")
+
+                if temps < 0 or canals_utilitzats < 0:
+                    raise ErrorDades("Els valors no poden ser negatius")
+
+                if canals_utilitzats > antena.canals_totals:
+                    raise ErrorDades("Canals superiors al màxim")
+
+                if temps not in mostres:
+                    mostres[temps] = {}
+
+                mostres[temps][id_antena] = canals_utilitzats
+
+    except OSError as error:
+        raise ErrorDades(f"No s'ha pogut llegir el fitxer de mostres: {error}")
+
+    except csv.Error as error:
+        raise ErrorDades(f"Error en el CSV de mostres: {error}")
+
+    if not mostres:
+        raise ErrorDades("El fitxer de mostres està buit")
+
+    ids_esperats = set(antenes_per_id)
+
+    for temps, mostres_instant in mostres.items():
+        ids_rebuts = set(mostres_instant)
+        ids_faltants = ids_esperats - ids_rebuts
+
+        if ids_faltants:
+            raise ErrorDades(f"Falten mostres per a algunes antenes a l'instant {temps}")
+
     return mostres

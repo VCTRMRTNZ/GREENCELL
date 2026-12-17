@@ -2,7 +2,9 @@ import csv
 import os
 
 def desar_csv(resultats, ruta):
-    os.makedirs("output", exist_ok=True)
+    directori = os.path.dirname(os.fspath(ruta))
+    if directori:
+        os.makedirs(directori, exist_ok=True)
     with open(ruta, "w", encoding="utf-8", newline="") as fitxer:
         escriptor = csv.writer(fitxer)
         escriptor.writerow([
