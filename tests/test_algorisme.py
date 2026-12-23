@@ -205,15 +205,33 @@ def test_detectar_fallades_mostra_buida_posa_antena_off():
 
     mostra = {"A1": 20, "A2": None, "A3": 35}
 
-    detectar_fallades(e1, mostra)
+    fall = detectar_fallades(e1, mostra)
 
     assert a2.estat_energia == EstatEnergia.OFF
     assert a2.canals == 0
     assert a2.en_fallada == True
 
-    assert detectar_fallades(e1, mostra) == ["A2"]
+    assert fall == ["A2"]
 
     assert a1.estat_energia == EstatEnergia.ON
     assert a1.en_fallada == False
     assert a3.estat_energia == EstatEnergia.ON
     assert a3.en_fallada == False
+
+def test_detectar_fallades_recupera_antena_amb_valor():
+    a1 = Antena("A1", 100, 20.0, 100.0)
+
+    a1.estat_energia = EstatEnergia.OFF
+    a1.en_fallada = True
+    
+    e1 = Estacio("E1", [a1])
+
+    mostra = {"A1": 30}
+
+    fall = detectar_fallades(e1, mostra)
+
+    assert a1.estat_energia == EstatEnergia.ON
+    assert a1.admissio == Admissio.ADMISSIO
+    assert a1.en_fallada == False
+
+    assert fall != ["A1"]
