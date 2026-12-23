@@ -236,3 +236,28 @@ def test_simular_acumula_lenergia_entre_mostres():
     assert [r.temps_s for r in resultats] == [0, 5, 10]
     assert resultats[2].energia_opt_kwh == pytest.approx(0.426)
     assert resultats[2].energia_ref_kwh == pytest.approx(0.468)
+
+def test_demanda_estacio_fallada_usa_ultim_valor():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+
+    mostra = {"A1": None, "A2": 20}
+
+    a1.ultim_valor = 30
+    
+    e = Estacio("E1", [a1, a2])
+
+    assert demanda_estacio(e, mostra) == 50
+
+def test_demanda_estacio_fallada_sense_ultim_valor_es_zero():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+
+    mostra = {"A1": None}
+
+    a1.ultim_valor = None
+    
+    e = Estacio("E1", [a1])
+
+    assert demanda_estacio(e, mostra) == 0
