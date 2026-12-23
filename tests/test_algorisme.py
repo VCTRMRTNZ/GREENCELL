@@ -235,3 +235,26 @@ def test_detectar_fallades_recupera_antena_amb_valor():
     assert a1.en_fallada == False
 
     assert fall != ["A1"]
+
+def test_detectar_fallades_guarda_ultim_valor():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    
+    e1 = Estacio("E1", [a1, a2])
+
+    mostra = {"A1": 25, "A2": 40}
+
+    fall = detectar_fallades(e1, mostra)
+
+    assert a1.ultim_valor == 25
+    assert a1.estat_energia == EstatEnergia.ON
+    assert a1.admissio == Admissio.ADMISSIO
+    assert a1.en_fallada == False
+
+    assert a2.ultim_valor == 40
+    assert a2.estat_energia == EstatEnergia.ON
+    assert a2.admissio == Admissio.ADMISSIO
+    assert a2.en_fallada == False    
+
+    assert fall == []
