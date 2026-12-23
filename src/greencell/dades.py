@@ -93,9 +93,10 @@ def llegir_mostres(ruta, antenes):
                 try:
                     temps = int(fila["temps_s"])
                     id_antena = fila["id_antena"].strip()
-                    canals_utilitzats = int(fila["canals_utilitzats"])
+                    valor = fila["canals_utilitzats"].strip()
+                    canals_utilitzats = None if valor == "" else int(valor)
 
-                except (ValueError, KeyError, TypeError):
+                except (ValueError, KeyError, TypeError, AttributeError):
                     raise ErrorDades("Valors de mostra incorrectes")
 
                 id_estacio(id_antena)
@@ -105,10 +106,10 @@ def llegir_mostres(ruta, antenes):
                 if antena is None:
                     raise ErrorDades("Antena inexistent")
 
-                if temps < 0 or canals_utilitzats < 0:
+                if temps < 0 or (canals_utilitzats is not None and canals_utilitzats < 0):
                     raise ErrorDades("Els valors no poden ser negatius")
 
-                if canals_utilitzats > antena.canals_totals:
+                if canals_utilitzats is not None and canals_utilitzats > antena.canals_totals:
                     raise ErrorDades("Canals superiors al màxim")
 
                 if temps not in mostres:
