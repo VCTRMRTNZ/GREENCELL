@@ -43,4 +43,6 @@ def detectar_fallades(estacio, mostra):
             a.estat_energia = EstatEnergia.ON
             a.admissio = Admissio.ADMISSIO
             a.en_fallada = False
+        if valor is not None:
+            a.ultim_valor = valor
     return ids_en_fallada
