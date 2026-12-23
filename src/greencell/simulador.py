@@ -6,7 +6,7 @@ from greencell.consum import potencia_antena, energia_mostra, estalvi_percent, p
 from dataclasses import replace
 
 def demanda_estacio(estacio, mostra) -> int:
-    return sum(mostra[a.id] for a in estacio.antenes)
+    return sum(canals_mostra(a, mostra) for a in estacio.antenes)
 
 def ajustar_a_demanda(estacio, demanda, limit_ompliment, rng) -> int:
     actuals = sum(a.canals for a in estacio.antenes_en(EstatEnergia.ON))
@@ -69,3 +69,11 @@ def simular(estacions, mostres, parametres, rng):
             ref_acum[estacio.id] = r.energia_ref_kwh
             opt_acum[estacio.id] = r.energia_opt_kwh
             yield r
+
+def canals_mostra(antena, mostra):
+    if mostra[antena.id] is None and antena.ultim_valor is None:
+        return 0
+    if mostra[antena.id] is None:
+        return antena.ultim_valor
+    if mostra[antena.id] is not None:
+        return mostra[antena.id]
