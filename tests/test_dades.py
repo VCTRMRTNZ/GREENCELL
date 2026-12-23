@@ -228,6 +228,13 @@ def test_llegir_mostres_instant_amb_antena_faltant(tmp_path):
         "5,EST01/ANT02,60\n",
         encoding="utf-8"
     )
-
+    
     with pytest.raises(ErrorDades):
         llegir_mostres(ruta, antenes)
+
+
+def test_llegir_mostres_mostra_buida_retorna_none(tmp_path):
+    antenes = [Antena("034-008-08019-001-01/001-01", 100, 20.0, 100.0)]
+    ruta = tmp_path / "m.csv"
+    ruta.write_text("temps_s,id_antena,canals_utilitzats\n0,034-008-08019-001-01/001-01,\n", encoding="utf-8")
+    assert llegir_mostres(str(ruta), antenes)[0]["034-008-08019-001-01/001-01"] is None
