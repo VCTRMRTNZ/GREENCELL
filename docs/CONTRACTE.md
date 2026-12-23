@@ -54,6 +54,7 @@ Atributs (en aquest ordre; els tres primers de potència/canals no tenen valor p
 | `admissio` | `Admissio` | `ADMISSIO` |
 | `mostres_en_no_admissio` | `int` | `0` |
 | `ultim_valor` | `int \| None` | `None` |
+| `en_fallada` | `bool` | `False` |
 
 Mètodes:
 
@@ -126,7 +127,7 @@ Una fila per antena dins d'un `ResultatMostra`. Tots els camps són obligatoris.
 | --- | --- | --- |
 | `config.py` (Kevin) | `carregar_parametres(ruta)` | `dict` amb les claus del JSON; llença `ErrorConfig` |
 | `dades.py` (Kevin) | `llegir_antenes(ruta)` | `list[Antena]` |
-| | `llegir_mostres(ruta, antenes)` | `dict[int, dict[str, int]]`: `temps_s` → `{id_antena: canals_utilitzats}` |
+| | `llegir_mostres(ruta, antenes)` | `dict[int, dict[str, int \| None]]`: `temps_s` → `{id_antena: canals_utilitzats}`; `None` = mostra buida (fallada) |
 | | `agrupar_per_estacio(antenes)` | `dict[str, Estacio]` |
 | | `id_estacio(id_antena)` | `str`; tots els errors són `ErrorDades` |
 | `consum.py` (Víctor) | `potencia_antena(antena)` | `float` en W; OFF dona 0 (delega a `Antena.potencia()`) |
@@ -180,3 +181,10 @@ Un fitxer `tests/test_<modul>.py` per mòdul; funcions `test_<què>_<resultat>`,
 ## 7. Regles del domini
 
 - Una estació mai es queda sense antenes: encara que no hi hagi connexions, ha de quedar com a mínim una antena `ON`. (Aplica a l'apagat; queda per a l'entrega final.)
+
+## 8. Fallades d'antena
+
+- Una mostra buida arriba a `mostres[temps][id_antena]` com a `None`. El tipus passa a ser `int | None`.
+- `Antena` guanya `en_fallada: bool = False`, al final dels atributs.
+- Mentre duri la fallada, l'antena està OFF amb 0 canals i `en_fallada=True`, i a cada mostra surt l'avís `FALLADA_ANTENA`. La demanda de l'estació segueix comptant el seu `ultim_valor`.
+- Quan torna a arribar un valor, l'antena passa a ON i ADMISSIÓ, amb `en_fallada=False` i sense avís.
