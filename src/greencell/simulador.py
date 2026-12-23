@@ -24,7 +24,7 @@ def ajustar_a_demanda(estacio, demanda, limit_ompliment, rng) -> int:
 
 def potencia_referencia(estacio, mostra) -> float:
 
-    return sum(potencia_antena(replace(a, canals=mostra[a.id], estat_energia=EstatEnergia.ON)) for a in estacio.antenes)
+    return sum(potencia_antena(replace(a, canals=canals_mostra(a, mostra), estat_energia=EstatEnergia.ON)) for a in estacio.antenes)
 
 def files_estacio(estacio) -> list[FilaAntena]:
     a = [FilaAntena(id_antena=a.id, estat_energia=a.estat_energia, admissio=a.admissio, canals=a.canals, percentatge=a.percentatge(), nivell=a.nivell(), potencia_w=a.potencia()) for a in estacio.antenes]
