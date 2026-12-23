@@ -305,3 +305,37 @@ def test_simular_mostra_fallada_afegeix_avis_i_reparteix_demanda():
     assert fila_a2.canals == 0
 
     assert sum(f.canals for f in r2.files) == 120
+
+def test_simular_mostra_recupera_antena_i_treu_avis():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 0
+    a2.canals = 0
+    a3.canals = 0
+
+    e = Estacio("E1", [a1, a2, a3])
+
+    mostra1 = {"A1": 40, "A2": 40, "A3": 40}
+
+    parametres = {"p_desconnexio": 0.0, "limit_ompliment": 70, "mostra_s": 3600}
+    rng = random.Random(1)
+
+    r1 = simular_mostra(e, mostra1, 0, parametres, rng, 0.0, 0.0)
+
+    mostra2 = {"A1": 40, "A2": None, "A3": 40}
+
+    r2 = simular_mostra(e, mostra2, 5, parametres, rng, 0.0, 0.0)
+
+    mostra3 = {"A1": 40, "A2": 40, "A3": 40}
+
+    r3 = simular_mostra(e, mostra3, 10, parametres, rng, 0.0, 0.0)
+
+    assert Avis.FALLADA_ANTENA not in r3.avisos
+
+    fila_a2 = next(f for f in r3.files if f.id_antena == "A2")
+    assert fila_a2.estat_energia == EstatEnergia.ON
+
+    assert sum(f.canals for f in r3.files) == 120
