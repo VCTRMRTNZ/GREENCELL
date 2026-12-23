@@ -1,6 +1,6 @@
 """Tests de simulació"""
 
-from greencell.models import Antena, Estacio, EstatEnergia, Nivell
+from greencell.models import Antena, Estacio, EstatEnergia, Nivell, Avis
 from greencell.simulador import demanda_estacio, ajustar_a_demanda, potencia_referencia, files_estacio, simular_mostra, simular
 import random, pytest
 
@@ -274,4 +274,34 @@ def test_potencia_referencia_fallada_usa_ultim_valor():
     e = Estacio("E1", [a1, a2])
 
     assert potencia_referencia(e, mostra) == pytest.approx(76.0)
-    
+
+def test_simular_mostra_fallada_afegeix_avis_i_reparteix_demanda():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 0
+    a2.canals = 0
+    a3.canals = 0
+
+    e = Estacio("E1", [a1, a2, a3])
+
+    mostra1 = {"A1": 40, "A2": 40, "A3": 40}
+
+    parametres = {"p_desconnexio": 0.0, "limit_ompliment": 70, "mostra_s": 3600}
+    rng = random.Random(1)
+
+    r1 = simular_mostra(e, mostra1, 0, parametres, rng, 0.0, 0.0)
+
+    mostra2 = {"A1": 40, "A2": None, "A3": 40}
+
+    r2 = simular_mostra(e, mostra2, 5, parametres, rng, 0.0, 0.0)
+
+    assert Avis.FALLADA_ANTENA in r2.avisos
+
+    fila_a2 = next(f for f in r2.files if f.id_antena == "A2")
+    assert fila_a2.estat_energia == EstatEnergia.OFF
+    assert fila_a2.canals == 0
+
+    assert sum(f.canals for f in r2.files) == 120
