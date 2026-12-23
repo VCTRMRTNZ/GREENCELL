@@ -261,3 +261,17 @@ def test_demanda_estacio_fallada_sense_ultim_valor_es_zero():
     e = Estacio("E1", [a1])
 
     assert demanda_estacio(e, mostra) == 0
+
+def test_potencia_referencia_fallada_usa_ultim_valor():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+
+    mostra = {"A1": None, "A2": 20}
+
+    a1.ultim_valor = 30
+    
+    e = Estacio("E1", [a1, a2])
+
+    assert potencia_referencia(e, mostra) == pytest.approx(76.0)
+    
