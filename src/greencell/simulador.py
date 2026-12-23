@@ -1,7 +1,7 @@
 """Simulació utilitzant mètodes i dades"""
 
 from greencell.models import Estacio, Antena, EstatEnergia, FilaAntena, ResultatMostra, Avis
-from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells
+from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells, detectar_fallades
 from greencell.consum import potencia_antena, energia_mostra, estalvi_percent, potencia_estacio
 from dataclasses import replace
 
@@ -32,6 +32,7 @@ def files_estacio(estacio) -> list[FilaAntena]:
 
 def simular_mostra(estacio, mostra, temps_s, parametres, rng, energia_ref_acum, energia_opt_acum) -> ResultatMostra:
 
+    fallades = detectar_fallades(estacio, mostra)
     demanda = demanda_estacio(estacio, mostra)
     aplicar_desconnexions(estacio, rng, parametres["p_desconnexio"])
     sobrants = ajustar_a_demanda(estacio, demanda, parametres["limit_ompliment"], rng)
@@ -42,8 +43,12 @@ def simular_mostra(estacio, mostra, temps_s, parametres, rng, energia_ref_acum, 
     energia_opt = energia_opt_acum + energia_mostra(potencia_w, parametres["mostra_s"])
     energia_ref = energia_ref_acum + energia_mostra(potencia_ref_w, parametres["mostra_s"])
     estalvi = estalvi_percent(energia_ref, energia_opt)
-    avisos = [Avis.DEMANDA_SENSE_COBRIR] if sobrants > 0 else []
+    avisos = []
 
+    if fallades != []:
+        avisos.append(Avis.FALLADA_ANTENA)
+    if sobrants > 0:
+        avisos.append(Avis.DEMANDA_SENSE_COBRIR)
 
     return ResultatMostra(
     temps_s=temps_s,
