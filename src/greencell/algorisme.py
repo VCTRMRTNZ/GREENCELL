@@ -39,4 +39,8 @@ def detectar_fallades(estacio, mostra):
             a.canals = 0
             a.en_fallada = True
             ids_en_fallada.append(a.id)
+        elif valor is not None and a.en_fallada == True:
+            a.estat_energia = EstatEnergia.ON
+            a.admissio = Admissio.ADMISSIO
+            a.en_fallada = False
     return ids_en_fallada
