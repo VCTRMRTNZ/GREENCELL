@@ -5,6 +5,8 @@ from greencell.models import Antena, Estacio
 class ErrorDades(Exception):
     pass
 
+def posicio(ruta,lector):
+    return f"{ruta}, línia {lector.line_num}"
 
 def id_estacio(id_antena):
     parts = id_antena.split("/")
@@ -104,26 +106,26 @@ def llegir_mostres(ruta, antenes):
                     canals_utilitzats = None if valor == "" else int(valor)
 
                 except (ValueError, KeyError, TypeError, AttributeError):
-                    raise ErrorDades(f"{ruta}, línia {lector.line_num}: valors de mostra incorrectes")
+                    raise ErrorDades(f"{posicio(ruta, lector)}: valors de mostra incorrectes")
 
                 id_estacio(id_antena)
 
                 antena = antenes_per_id.get(id_antena)
 
                 if antena is None:
-                    raise ErrorDades("Antena inexistent")
+                    raise ErrorDades(f"{posicio(ruta, lector)}: antena inexistent")
 
                 if temps < 0 or (canals_utilitzats is not None and canals_utilitzats < 0):
-                    raise ErrorDades("Els valors no poden ser negatius")
+                    raise ErrorDades(f"{posicio(ruta, lector)}: els valors no poden ser negatius")
 
                 if canals_utilitzats is not None and canals_utilitzats > antena.canals_totals:
-                    raise ErrorDades("Canals superiors al màxim")
+                    raise ErrorDades(f"{posicio(ruta, lector)}: canals superiors al màxim")
 
                 if temps not in mostres:
                     mostres[temps] = {}
                 
                 if id_antena in mostres[temps]:
-                    raise ErrorDades(f"Mostra duplicada: antena {id_antena} a l'instant {temps}")
+                    raise ErrorDades(f"{posicio(ruta, lector)}: mostra duplicada, antena {id_antena} a l'instant {temps}")
 
                 mostres[temps][id_antena] = canals_utilitzats
 
