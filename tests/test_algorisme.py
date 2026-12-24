@@ -279,3 +279,16 @@ def test_antena_a_obrir_retorna_none_si_no_hi_ha_candidates():
     e1 = Estacio("E1", [a1, a2])
 
     assert antena_a_obrir(e1, 80.0) is None
+
+def test_antena_a_obrir_prefereix_no_admissio_a_off():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a2.admissio = Admissio.NO_ADMISSIO
+    a3.estat_energia = EstatEnergia.OFF
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    assert antena_a_obrir(e1, 80.0) is a2
