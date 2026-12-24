@@ -63,3 +63,8 @@ def antena_a_obrir(estacio, percentatge):
         if a.estat_energia == EstatEnergia.OFF and not a.en_fallada:
             return a
     return None
+
+def cal_augmentar_capacitat(estacio, parametres, sobrants):
+    if sobrants > 0:
+        return True
+    return False
