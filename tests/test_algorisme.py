@@ -292,3 +292,28 @@ def test_antena_a_obrir_prefereix_no_admissio_a_off():
     e1 = Estacio("E1", [a1, a2, a3])
 
     assert antena_a_obrir(e1, 80.0) is a2
+
+def test_antena_a_obrir_no_admissio_tria_la_petita_si_percentatge_baix():
+
+    a1 = Antena("A1", 50, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+
+    a1.admissio = Admissio.NO_ADMISSIO
+    a2.admissio = Admissio.NO_ADMISSIO
+    
+    e1 = Estacio("E1", [a1, a2])
+
+    assert antena_a_obrir(e1, 90.0) is a1
+    assert antena_a_obrir(e1, 95.0) is a1 #prova amb el valor frontera
+
+def test_antena_a_obrir_no_admissio_tria_la_gran_si_percentatge_critic():
+
+    a1 = Antena("A1", 50, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+
+    a1.admissio = Admissio.NO_ADMISSIO
+    a2.admissio = Admissio.NO_ADMISSIO
+    
+    e1 = Estacio("E1", [a1, a2])
+
+    assert antena_a_obrir(e1, 96.0) is a2
