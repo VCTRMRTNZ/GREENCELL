@@ -1,7 +1,7 @@
 """Test de l'algorime de Greencell"""
 
 from greencell.models import Antena, Estacio, EstatEnergia, Admissio
-from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells, detectar_fallades, antena_a_obrir
+from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells, detectar_fallades, antena_a_obrir, cal_augmentar_capacitat
 
 import random
 
@@ -317,3 +317,37 @@ def test_antena_a_obrir_no_admissio_tria_la_gran_si_percentatge_critic():
     e1 = Estacio("E1", [a1, a2])
 
     assert antena_a_obrir(e1, 96.0) is a2
+
+def test_cal_augmentar_capacitat_fals_si_no_passa_res():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 40
+    a2.canals = 40
+    a3.canals = 40
+
+    a2.admissio = Admissio.NO_ADMISSIO
+    a3.estat_energia = EstatEnergia.OFF
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    assert cal_augmentar_capacitat(e1, parametres, 0) is False
+
+def test_cal_augmentar_capacitat_cert_si_hi_ha_sobrants():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a2.admissio = Admissio.NO_ADMISSIO
+    a3.estat_energia = EstatEnergia.OFF
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    assert cal_augmentar_capacitat(e1, parametres, 5) is True
