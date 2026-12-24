@@ -20,6 +20,8 @@ def id_estacio(id_antena):
 
 def llegir_antenes(ruta):
     antenes = []
+    
+    ids_vistos = set()
 
     try:
         with open(ruta, encoding="utf-8", newline="") as fitxer:
@@ -44,13 +46,17 @@ def llegir_antenes(ruta):
                 if potencia_max < potencia_min:
                     raise ErrorDades("La potencia màxima no pot ser inferior a la mínima")
 
+                if id_antena in ids_vistos:
+                    raise ErrorDades(f"Antena duplicada: {id_antena}")
+                ids_vistos.add(id_antena) #append no existe en un conjunto, solo en las listas
+                
                 antena = Antena(
                     id_antena,
                     canals_totals,
                     potencia_min,
                     potencia_max,
                 )
-                antenes.append(antena)
+                antenes.append(antena) 
 
     except OSError as error:
         raise ErrorDades(f"No s'ha pogut llegir el fitxer d'antenes: {error}")
@@ -114,6 +120,9 @@ def llegir_mostres(ruta, antenes):
 
                 if temps not in mostres:
                     mostres[temps] = {}
+                
+                if id_antena in mostres[temps]:
+                    raise ErrorDades(f"Mostra duplicada: antena {id_antena} a l'instant {temps}")
 
                 mostres[temps][id_antena] = canals_utilitzats
 
