@@ -1,6 +1,7 @@
 """Algorisme de Greencell"""
 
-from greencell.models import Estacio, EstatEnergia, Admissio
+from greencell.models import Estacio, EstatEnergia, Admissio, Nivell
+from greencell.models import nivell_de
 
 def repartir(estacio: Estacio, n: int, limit_ompliment: int) -> int:
 
@@ -68,5 +69,7 @@ def cal_augmentar_capacitat(estacio, parametres, sobrants):
     if sobrants > 0:
         return True
     if estacio.percentatge() > parametres["crit_instant"]:
+        return True
+    if len(estacio.historial_ocupacio) == estacio.finestra and all(nivell_de(p) == Nivell.CRIT for p in estacio.historial_ocupacio):
         return True
     return False
