@@ -27,29 +27,33 @@ def llegir_antenes(ruta):
 
     try:
         with open(ruta, encoding="utf-8", newline="") as fitxer:
-            for fila in csv.DictReader(fitxer):
+            lector = csv.DictReader(fitxer)
+            for fila in lector:
                 try:
                     id_antena = fila["id_antena"].strip()
                     canals_totals = int(fila["canals_totals"])
                     potencia_min = float(fila["potencia_min_w"])
                     potencia_max = float(fila["potencia_max_w"])
 
-                except (ValueError, KeyError, TypeError):
-                    raise ErrorDades("Dades d'antena incorrectes")
+                except (ValueError, KeyError, TypeError,AttributeError):
+                    raise ErrorDades(f"{posicio(ruta,lector)}: Dades d'antena incorrectes")
 
-                id_estacio(id_antena)
+                try:
+                    id_estacio(id_antena)
+                except ErrorDades as error:
+                    raise ErrorDades(f"{posicio(ruta,lector)}: {error}")
 
                 if canals_totals <= 0:
-                    raise ErrorDades("Una antena ha de tenir almenys un canal")
+                    raise ErrorDades(f"{posicio(ruta,lector)}: Una antena ha de tenir almenys un canal")
 
                 if potencia_min < 0 or potencia_max < 0:
-                    raise ErrorDades("Les potències no poden ser negatives")
+                    raise ErrorDades(f"{posicio(ruta,lector)}: Les potències no poden ser negatives")
 
                 if potencia_max < potencia_min:
-                    raise ErrorDades("La potencia màxima no pot ser inferior a la mínima")
+                    raise ErrorDades(f"{posicio(ruta,lector)}: La potencia màxima no pot ser inferior a la mínima")
 
                 if id_antena in ids_vistos:
-                    raise ErrorDades(f"Antena duplicada: {id_antena}")
+                    raise ErrorDades(f"{posicio(ruta,lector)}: Antena duplicada: {id_antena}")
                 ids_vistos.add(id_antena) #append no existe en un conjunto, solo en las listas
                 
                 antena = Antena(
@@ -108,7 +112,10 @@ def llegir_mostres(ruta, antenes):
                 except (ValueError, KeyError, TypeError, AttributeError):
                     raise ErrorDades(f"{posicio(ruta, lector)}: valors de mostra incorrectes")
 
-                id_estacio(id_antena)
+                try:
+                    id_estacio(id_antena)
+                except ErrorDades as error:
+                    raise ErrorDades(f"{posicio(ruta,lector)}: {error}")
 
                 antena = antenes_per_id.get(id_antena)
 
@@ -145,6 +152,9 @@ def llegir_mostres(ruta, antenes):
         ids_faltants = ids_esperats - ids_rebuts
 
         if ids_faltants:
-            raise ErrorDades(f"Falten mostres per a algunes antenes a l'instant {temps}")
+            raise ErrorDades(
+                f"{ruta}: a l'instant {temps} falten mostres per a: "
+                f"({','.join(sorted(ids_faltants))})"
+            )
 
     return mostres
