@@ -327,9 +327,6 @@ def test_cal_augmentar_capacitat_fals_si_no_passa_res():
     a1.canals = 40
     a2.canals = 40
     a3.canals = 40
-
-    a2.admissio = Admissio.NO_ADMISSIO
-    a3.estat_energia = EstatEnergia.OFF
     
     e1 = Estacio("E1", [a1, a2, a3])
 
@@ -343,11 +340,44 @@ def test_cal_augmentar_capacitat_cert_si_hi_ha_sobrants():
     a2 = Antena("A2", 100, 20.0, 80.0)
     a3 = Antena("A3", 100, 20.0, 120.0)
 
-    a2.admissio = Admissio.NO_ADMISSIO
-    a3.estat_energia = EstatEnergia.OFF
+    a1.canals = 40
+    a2.canals = 40
+    a3.canals = 40
     
     e1 = Estacio("E1", [a1, a2, a3])
 
     parametres = {"crit_instant": 95}
 
     assert cal_augmentar_capacitat(e1, parametres, 5) is True
+
+def test_cal_augmentar_capacitat_cert_si_percentatge_supera_95():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 96
+    a2.canals = 96
+    a3.canals = 96
+
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    assert cal_augmentar_capacitat(e1, parametres, 0) is True
+
+def test_cal_augmentar_capacitat_fals_si_percentatge_es_95():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 95
+    a2.canals = 95
+    a3.canals = 95
+
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    assert cal_augmentar_capacitat(e1, parametres, 0) is False
