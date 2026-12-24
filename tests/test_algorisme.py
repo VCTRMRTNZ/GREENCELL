@@ -1,7 +1,7 @@
 """Test de l'algorime de Greencell"""
 
 from greencell.models import Antena, Estacio, EstatEnergia, Admissio
-from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells, detectar_fallades, antena_a_obrir, cal_augmentar_capacitat
+from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells, detectar_fallades, antena_a_obrir, cal_augmentar_capacitat, tendencia_creixent
 
 import random
 
@@ -439,3 +439,15 @@ def test_cal_augmentar_capacitat_fals_si_una_mostra_no_es_crit():
     e1.historial_ocupacio.append(85.0)
 
     assert cal_augmentar_capacitat(e1, parametres, 0) is False
+
+def test_tendencia_creixent_cert_si_puja():
+
+    assert tendencia_creixent([70 + i * 0.5 for i in range(24)]) is True
+
+def test_tendencia_creixent_fals_si_es_constant():
+
+    assert tendencia_creixent([80.0] * 24) is False
+
+def test_tendencia_creixent_fals_si_baixa():
+
+    assert tendencia_creixent([80 - i * 0.5 for i in range(24)]) is False
