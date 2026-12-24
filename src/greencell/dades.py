@@ -95,7 +95,8 @@ def llegir_mostres(ruta, antenes):
 
     try:
         with open(ruta, encoding="utf-8", newline="") as fitxer:
-            for fila in csv.DictReader(fitxer):
+            lector = csv.DictReader(fitxer)
+            for fila in lector:
                 try:
                     temps = int(fila["temps_s"])
                     id_antena = fila["id_antena"].strip()
@@ -103,7 +104,7 @@ def llegir_mostres(ruta, antenes):
                     canals_utilitzats = None if valor == "" else int(valor)
 
                 except (ValueError, KeyError, TypeError, AttributeError):
-                    raise ErrorDades("Valors de mostra incorrectes")
+                    raise ErrorDades(f"{ruta}, línia {lector.line_num}: valors de mostra incorrectes")
 
                 id_estacio(id_antena)
 
