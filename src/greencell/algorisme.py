@@ -50,6 +50,9 @@ def detectar_fallades(estacio, mostra):
 def antena_a_obrir(estacio, percentatge):
 
     for a in estacio.antenes:
+
+        if a.estat_energia == EstatEnergia.ON and a.admissio == Admissio.NO_ADMISSIO:
+            return a
         if a.estat_energia == EstatEnergia.OFF and not a.en_fallada:
             return a
 
