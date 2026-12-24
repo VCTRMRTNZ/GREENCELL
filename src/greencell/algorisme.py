@@ -67,4 +67,6 @@ def antena_a_obrir(estacio, percentatge):
 def cal_augmentar_capacitat(estacio, parametres, sobrants):
     if sobrants > 0:
         return True
+    if estacio.percentatge() > parametres["crit_instant"]:
+        return True
     return False
