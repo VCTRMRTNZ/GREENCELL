@@ -73,3 +73,14 @@ def cal_augmentar_capacitat(estacio, parametres, sobrants):
     if len(estacio.historial_ocupacio) == estacio.finestra and all(nivell_de(p) == Nivell.CRIT for p in estacio.historial_ocupacio):
         return True
     return False
+
+def tendencia_creixent(historial):
+
+    valors = list(historial)
+
+    mig = len(valors) // 2
+
+    if sum(valors[mig:]) / len(valors[mig:]) > sum(valors[:mig]) / len(valors[:mig]):
+        return True
+    else:
+        return False
