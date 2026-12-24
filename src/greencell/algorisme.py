@@ -46,3 +46,11 @@ def detectar_fallades(estacio, mostra):
         if valor is not None:
             a.ultim_valor = valor
     return ids_en_fallada
+
+def antena_a_obrir(estacio, percentatge):
+
+    for a in estacio.antenes:
+        if a.estat_energia == EstatEnergia.OFF and not a.en_fallada:
+            return a
+
+    return None
