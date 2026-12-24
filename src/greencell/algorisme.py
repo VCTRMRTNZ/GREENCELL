@@ -48,12 +48,18 @@ def detectar_fallades(estacio, mostra):
     return ids_en_fallada
 
 def antena_a_obrir(estacio, percentatge):
-
+    no_admissio = []
     for a in estacio.antenes:
-
         if a.estat_energia == EstatEnergia.ON and a.admissio == Admissio.NO_ADMISSIO:
-            return a
+            no_admissio.append(a)
+
+    if no_admissio:
+        if percentatge > 95:
+            return max(no_admissio, key=lambda a: a.canals_totals)
+        else:
+            return min(no_admissio, key=lambda a: a.canals_totals)
+        
+    for a in estacio.antenes:   
         if a.estat_energia == EstatEnergia.OFF and not a.en_fallada:
             return a
-
     return None
