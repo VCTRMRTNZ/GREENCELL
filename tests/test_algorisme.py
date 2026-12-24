@@ -381,3 +381,61 @@ def test_cal_augmentar_capacitat_fals_si_percentatge_es_95():
     parametres = {"crit_instant": 95}
 
     assert cal_augmentar_capacitat(e1, parametres, 0) is False
+
+def test_cal_augmentar_capacitat_cert_si_historial_ple_tot_crit():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 40
+    a2.canals = 40
+    a3.canals = 40
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    for _ in range(24):
+        e1.historial_ocupacio.append(92.0)
+
+    assert cal_augmentar_capacitat(e1, parametres, 0) is True
+
+def test_cal_augmentar_capacitat_fals_si_historial_no_esta_ple():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 40
+    a2.canals = 40
+    a3.canals = 40
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    for _ in range(23):
+        e1.historial_ocupacio.append(92.0)
+
+    assert cal_augmentar_capacitat(e1, parametres, 0) is False
+
+def test_cal_augmentar_capacitat_fals_si_una_mostra_no_es_crit():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 40
+    a2.canals = 40
+    a3.canals = 40
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    for _ in range(24):
+        e1.historial_ocupacio.append(92.0)
+    e1.historial_ocupacio.append(85.0)
+
+    assert cal_augmentar_capacitat(e1, parametres, 0) is False
