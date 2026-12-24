@@ -1,7 +1,7 @@
 """Test de l'algorime de Greencell"""
 
 from greencell.models import Antena, Estacio, EstatEnergia, Admissio
-from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells, detectar_fallades
+from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells, detectar_fallades, antena_a_obrir
 
 import random
 
@@ -258,3 +258,24 @@ def test_detectar_fallades_guarda_ultim_valor():
     assert a2.en_fallada == False    
 
     assert fall == []
+
+def test_antena_a_obrir_tria_antena_off_si_no_hi_ha_no_admissio():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a3.estat_energia = EstatEnergia.OFF
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    assert antena_a_obrir(e1, 80.0) is a3
+
+def test_antena_a_obrir_retorna_none_si_no_hi_ha_candidates():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    
+    e1 = Estacio("E1", [a1, a2])
+
+    assert antena_a_obrir(e1, 80.0) is None
