@@ -238,3 +238,61 @@ def test_llegir_mostres_mostra_buida_retorna_none(tmp_path):
     ruta = tmp_path / "m.csv"
     ruta.write_text("temps_s,id_antena,canals_utilitzats\n0,034-008-08019-001-01/001-01,\n", encoding="utf-8")
     assert llegir_mostres(str(ruta), antenes)[0]["034-008-08019-001-01/001-01"] is None
+
+
+def test_llegir_antenes_duplicada(tmp_path):
+    ruta = tmp_path / "antenes.csv"
+    ruta.write_text(
+        "id_antena,canals_totals,potencia_min_w,potencia_max_w\n"
+        "EST01/ANT01,100,10,50\n"
+        "EST01/ANT01,100,10,50\n",
+        encoding="utf-8"
+    )
+    
+    with pytest.raises(ErrorDades, match="Antena duplicada"):
+        llegir_antenes(ruta)
+
+def test_llegir_mostres_duplicada(tmp_path):
+    ruta_antenes = tmp_path / "antenes.csv"
+    ruta_antenes.write_text(
+        "id_antena,canals_totals,potencia_min_w,potencia_max_w\n"
+        "EST01/ANT01,100,10,50\n",
+        encoding="utf-8"
+    )
+    
+    antenes = llegir_antenes(ruta_antenes)
+
+    ruta = tmp_path / "mostres.csv"
+    ruta.write_text(
+        "temps_s,id_antena,canals_utilitzats\n"
+        "0,EST01/ANT01,40\n"
+        "0,EST01/ANT01,50\n",
+        encoding="utf-8"
+    )
+
+    with pytest.raises(ErrorDades, match="mostra duplicada"):
+        llegir_mostres(ruta, antenes)
+
+
+def test_llegir_antenes_potencia_negativa(tmp_path):
+    ruta = tmp_path / "antenes.csv"
+    ruta.write_text(
+        "id_antena,canals_totals,potencia_min_w,potencia_max_w\n"
+        "EST01/ANT01,100,-10,50\n",
+        encoding="utf-8"
+    )
+
+    with pytest.raises(ErrorDades, match="potències no poden ser negatives"):
+        llegir_antenes(ruta)
+
+
+def test_llegir_antenes_potencia_maxima_negativa(tmp_path):
+    ruta = tmp_path / "antenes.csv"
+    ruta.write_text(
+        "id_antena,canals_totals,potencia_min_w,potencia_max_w\n"
+        "EST01/ANT01,100,10,-50\n",
+        encoding="utf-8"
+    )
+
+    with pytest.raises(ErrorDades, match="potències no poden ser negatives"):
+        llegir_antenes(ruta)
