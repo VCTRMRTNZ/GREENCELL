@@ -46,6 +46,7 @@ class Antena():
     admissio: Admissio = Admissio.ADMISSIO
     mostres_en_no_admissio: int = 0
     ultim_valor: int | None = None
+    en_fallada: bool = False
 
     def percentatge(self) -> float:
         if(self.canals_totals == 0):

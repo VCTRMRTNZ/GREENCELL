@@ -1,12 +1,12 @@
 """Simulació utilitzant mètodes i dades"""
 
 from greencell.models import Estacio, Antena, EstatEnergia, FilaAntena, ResultatMostra, Avis
-from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells
+from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells, detectar_fallades
 from greencell.consum import potencia_antena, energia_mostra, estalvi_percent, potencia_estacio
 from dataclasses import replace
 
 def demanda_estacio(estacio, mostra) -> int:
-    return sum(mostra[a.id] for a in estacio.antenes)
+    return sum(canals_mostra(a, mostra) for a in estacio.antenes)
 
 def ajustar_a_demanda(estacio, demanda, limit_ompliment, rng) -> int:
     actuals = sum(a.canals for a in estacio.antenes_en(EstatEnergia.ON))
@@ -24,7 +24,7 @@ def ajustar_a_demanda(estacio, demanda, limit_ompliment, rng) -> int:
 
 def potencia_referencia(estacio, mostra) -> float:
 
-    return sum(potencia_antena(replace(a, canals=mostra[a.id], estat_energia=EstatEnergia.ON)) for a in estacio.antenes)
+    return sum(potencia_antena(replace(a, canals=canals_mostra(a, mostra), estat_energia=EstatEnergia.ON)) for a in estacio.antenes)
 
 def files_estacio(estacio) -> list[FilaAntena]:
     a = [FilaAntena(id_antena=a.id, estat_energia=a.estat_energia, admissio=a.admissio, canals=a.canals, percentatge=a.percentatge(), nivell=a.nivell(), potencia_w=a.potencia()) for a in estacio.antenes]
@@ -32,6 +32,7 @@ def files_estacio(estacio) -> list[FilaAntena]:
 
 def simular_mostra(estacio, mostra, temps_s, parametres, rng, energia_ref_acum, energia_opt_acum) -> ResultatMostra:
 
+    fallades = detectar_fallades(estacio, mostra)
     demanda = demanda_estacio(estacio, mostra)
     aplicar_desconnexions(estacio, rng, parametres["p_desconnexio"])
     sobrants = ajustar_a_demanda(estacio, demanda, parametres["limit_ompliment"], rng)
@@ -42,8 +43,12 @@ def simular_mostra(estacio, mostra, temps_s, parametres, rng, energia_ref_acum, 
     energia_opt = energia_opt_acum + energia_mostra(potencia_w, parametres["mostra_s"])
     energia_ref = energia_ref_acum + energia_mostra(potencia_ref_w, parametres["mostra_s"])
     estalvi = estalvi_percent(energia_ref, energia_opt)
-    avisos = [Avis.DEMANDA_SENSE_COBRIR] if sobrants > 0 else []
+    avisos = []
 
+    if fallades != []:
+        avisos.append(Avis.FALLADA_ANTENA)
+    if sobrants > 0:
+        avisos.append(Avis.DEMANDA_SENSE_COBRIR)
 
     return ResultatMostra(
     temps_s=temps_s,
@@ -69,3 +74,11 @@ def simular(estacions, mostres, parametres, rng):
             ref_acum[estacio.id] = r.energia_ref_kwh
             opt_acum[estacio.id] = r.energia_opt_kwh
             yield r
+
+def canals_mostra(antena, mostra):
+    if mostra[antena.id] is None and antena.ultim_valor is None:
+        return 0
+    if mostra[antena.id] is None:
+        return antena.ultim_valor
+    if mostra[antena.id] is not None:
+        return mostra[antena.id]

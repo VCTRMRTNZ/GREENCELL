@@ -27,3 +27,22 @@ def aplicar_desconnexions(estacio, rng, p_desconnexio) -> None:
 
 def calcular_nivells(estacio, parametres) -> None:
     return estacio.historial_ocupacio.append(estacio.percentatge())
+
+def detectar_fallades(estacio, mostra):
+    
+    ids_en_fallada = []
+
+    for a in estacio.antenes:
+        valor = mostra[a.id]
+        if valor is None:
+            a.estat_energia = EstatEnergia.OFF
+            a.canals = 0
+            a.en_fallada = True
+            ids_en_fallada.append(a.id)
+        elif valor is not None and a.en_fallada == True:
+            a.estat_energia = EstatEnergia.ON
+            a.admissio = Admissio.ADMISSIO
+            a.en_fallada = False
+        if valor is not None:
+            a.ultim_valor = valor
+    return ids_en_fallada
