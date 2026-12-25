@@ -451,3 +451,64 @@ def test_tendencia_creixent_fals_si_es_constant():
 def test_tendencia_creixent_fals_si_baixa():
 
     assert tendencia_creixent([80 - i * 0.5 for i in range(24)]) is False
+
+def test_cal_augmentar_cert_si_high_i_creixent():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 80
+    a2.canals = 80
+    a3.canals = 80
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    llista = [70 + i * 0.5 for i in range(24)]
+
+    for valor in llista:
+        e1.historial_ocupacio.append(valor)
+
+    assert cal_augmentar_capacitat(e1, parametres, 0) is True
+
+def test_cal_augmentar_fals_si_high_i_constant():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 80
+    a2.canals = 80
+    a3.canals = 80
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    for _ in range(24):
+        e1.historial_ocupacio.append(80.0)
+
+    assert cal_augmentar_capacitat(e1, parametres, 0) is False
+
+def test_cal_augmentar_fals_si_creixent_pero_no_high():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 50
+    a2.canals = 50
+    a3.canals = 50
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    llista = [70 + i * 0.5 for i in range(24)]
+
+    for valor in llista:
+        e1.historial_ocupacio.append(valor)
+
+    assert cal_augmentar_capacitat(e1, parametres, 0) is False
