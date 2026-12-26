@@ -1,6 +1,6 @@
 """Algorisme de Greencell"""
 
-from greencell.models import Estacio, EstatEnergia, Admissio, Nivell
+from greencell.models import Estacio, EstatEnergia, Admissio, Nivell, Avis
 from greencell.models import nivell_de
 
 def repartir(estacio: Estacio, n: int, limit_ompliment: int) -> int:
@@ -86,3 +86,20 @@ def tendencia_creixent(historial):
         return True
     else:
         return False
+
+def augmentar_capacitat(estacio, parametres):
+
+    while estacio.nivell() in [Nivell.HIGH, Nivell.CRIT]:
+        antena = antena_a_obrir(estacio, estacio.percentatge())
+        if antena == None:
+            break
+        antena.estat_energia = EstatEnergia.ON
+        antena.admissio = Admissio.ADMISSIO
+
+    avisos = []
+    if estacio.nivell() == Nivell.CRIT:
+        avisos.append(Avis.CALEN_MES_ANTENES)
+
+    estacio.historial_ocupacio.clear()
+
+    return avisos
