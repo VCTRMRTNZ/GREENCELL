@@ -1,7 +1,7 @@
 """Test de l'algorime de Greencell"""
 
 from greencell.models import Antena, Estacio, EstatEnergia, Admissio
-from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells
+from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells, detectar_fallades
 
 import random
 
@@ -192,3 +192,69 @@ def test_calcular_nievlls_respecta_la_finestra():
     calcular_nivells(e1, {})
 
     assert list(e1.historial_ocupacio) == [50.0, 80.0]
+
+def test_detectar_fallades_mostra_buida_posa_antena_off():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a2.canals = 40
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    mostra = {"A1": 20, "A2": None, "A3": 35}
+
+    fall = detectar_fallades(e1, mostra)
+
+    assert a2.estat_energia == EstatEnergia.OFF
+    assert a2.canals == 0
+    assert a2.en_fallada == True
+
+    assert fall == ["A2"]
+
+    assert a1.estat_energia == EstatEnergia.ON
+    assert a1.en_fallada == False
+    assert a3.estat_energia == EstatEnergia.ON
+    assert a3.en_fallada == False
+
+def test_detectar_fallades_recupera_antena_amb_valor():
+    a1 = Antena("A1", 100, 20.0, 100.0)
+
+    a1.estat_energia = EstatEnergia.OFF
+    a1.en_fallada = True
+    
+    e1 = Estacio("E1", [a1])
+
+    mostra = {"A1": 30}
+
+    fall = detectar_fallades(e1, mostra)
+
+    assert a1.estat_energia == EstatEnergia.ON
+    assert a1.admissio == Admissio.ADMISSIO
+    assert a1.en_fallada == False
+
+    assert fall != ["A1"]
+
+def test_detectar_fallades_guarda_ultim_valor():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    
+    e1 = Estacio("E1", [a1, a2])
+
+    mostra = {"A1": 25, "A2": 40}
+
+    fall = detectar_fallades(e1, mostra)
+
+    assert a1.ultim_valor == 25
+    assert a1.estat_energia == EstatEnergia.ON
+    assert a1.admissio == Admissio.ADMISSIO
+    assert a1.en_fallada == False
+
+    assert a2.ultim_valor == 40
+    assert a2.estat_energia == EstatEnergia.ON
+    assert a2.admissio == Admissio.ADMISSIO
+    assert a2.en_fallada == False    
+
+    assert fall == []

@@ -264,4 +264,20 @@ def test_resultat_mostra_es_pot_crear_sense_avisos():
 
     assert r.avisos == []
     assert r.files[0].canals == 40
-    
+
+def test_antena_en_fallada_per_defecte_es_false():
+    a1 = Antena('034-008-08019-001-01/001-01', 100, 20.0, 100.0)
+    a2 = Antena('034-008-08019-001-01/001-02', 50, 20.0, 100.0)
+    a3 = Antena('034-008-08019-001-01/001-03', 80, 20.0, 100.0)
+    a4 = Antena('034-008-08019-001-01/001-04', 100, 20.0, 100.0)
+
+    a1.en_fallada = True
+
+    list5 = [a1, a2, a3, a4]
+
+    e = Estacio('034-008-08019-001-01', list5)
+
+    assert a1.en_fallada == True
+    assert a2.en_fallada == False
+    assert a3.en_fallada == False
+    assert a4.en_fallada == False
