@@ -1,6 +1,6 @@
 """Tests de simulació"""
 
-from greencell.models import Antena, Estacio, EstatEnergia, Nivell, Avis
+from greencell.models import Antena, Estacio, EstatEnergia, Nivell, Avis, Admissio
 from greencell.simulador import demanda_estacio, ajustar_a_demanda, potencia_referencia, files_estacio, simular_mostra, simular
 import random, pytest
 
@@ -196,7 +196,7 @@ def test_simular_mostra_calcula_un_cas_a_ma():
 
     mostra = {"A1": 40, "A2": 40, "A3": 40}
 
-    parametres = {"p_desconnexio": 0.0, "limit_ompliment": 70, "mostra_s": 3600}
+    parametres = {"p_desconnexio": 0.0, "limit_ompliment": 70, "mostra_s": 3600, "crit_instant": 95}
     rng = random.Random(1)
 
     r = simular_mostra(e, mostra, 0, parametres, rng, 0.0, 0.0)
@@ -227,7 +227,7 @@ def test_simular_acumula_lenergia_entre_mostres():
 
     mostres = {0: {"A1": 40, "A2": 40, "A3": 40}, 5: {"A1": 40, "A2": 40, "A3": 40}, 10: {"A1": 40, "A2": 40, "A3": 40}}
 
-    parametres = {"p_desconnexio": 0.0, "limit_ompliment": 70, "mostra_s": 3600}
+    parametres = {"p_desconnexio": 0.0, "limit_ompliment": 70, "mostra_s": 3600, "crit_instant": 95}
     rng = random.Random(1)
 
     resultats = list(simular(estacions, mostres, parametres, rng))
@@ -289,7 +289,7 @@ def test_simular_mostra_fallada_afegeix_avis_i_reparteix_demanda():
 
     mostra1 = {"A1": 40, "A2": 40, "A3": 40}
 
-    parametres = {"p_desconnexio": 0.0, "limit_ompliment": 70, "mostra_s": 3600}
+    parametres = {"p_desconnexio": 0.0, "limit_ompliment": 70, "mostra_s": 3600, "crit_instant": 95}
     rng = random.Random(1)
 
     r1 = simular_mostra(e, mostra1, 0, parametres, rng, 0.0, 0.0)
@@ -320,7 +320,7 @@ def test_simular_mostra_recupera_antena_i_treu_avis():
 
     mostra1 = {"A1": 40, "A2": 40, "A3": 40}
 
-    parametres = {"p_desconnexio": 0.0, "limit_ompliment": 70, "mostra_s": 3600}
+    parametres = {"p_desconnexio": 0.0, "limit_ompliment": 70, "mostra_s": 3600, "crit_instant": 95}
     rng = random.Random(1)
 
     r1 = simular_mostra(e, mostra1, 0, parametres, rng, 0.0, 0.0)
@@ -339,3 +339,59 @@ def test_simular_mostra_recupera_antena_i_treu_avis():
     assert fila_a2.estat_energia == EstatEnergia.ON
 
     assert sum(f.canals for f in r3.files) == 120
+
+def test_simular_mostra_obre_antena_si_hi_ha_demanda_sense_cobrir():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+
+    a1.canals = 0
+    a2.estat_energia = EstatEnergia.OFF
+    
+    e = Estacio("E1", [a1, a2])
+
+    mostra = {"A1": 100, "A2": 50}
+    parametres = {"p_desconnexio": 0.0, "limit_ompliment": 100, "mostra_s": 3600, "crit_instant": 95}
+    rng = random.Random(0)
+
+    r = simular_mostra(e, mostra, 0, parametres, rng, 0.0, 0.0)
+
+    assert a2.estat_energia == EstatEnergia.ON
+    assert a2.admissio == Admissio.ADMISSIO
+    assert a1.canals == 100
+    assert a2.canals == 50
+    assert Avis.DEMANDA_SENSE_COBRIR not in r.avisos
+
+def test_simular_mostra_avisa_si_calen_mes_antenes():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    
+    e = Estacio("E1", [a1, a2])
+
+    mostra = {"A1": 100, "A2": 100}
+    parametres = {"p_desconnexio": 0.0, "limit_ompliment": 100, "mostra_s": 3600, "crit_instant": 95}
+    rng = random.Random(0)
+
+    r = simular_mostra(e, mostra, 0, parametres, rng, 0.0, 0.0)
+
+    assert Avis.CALEN_MES_ANTENES in r.avisos
+
+def test_simular_mostra_no_obre_antenes_si_no_cal():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+
+    a1.canals = 0
+    a2.estat_energia = EstatEnergia.OFF
+    
+    e = Estacio("E1", [a1, a2])
+
+    mostra = {"A1": 20, "A2": 0}
+    parametres = {"p_desconnexio": 0.0, "limit_ompliment": 100, "mostra_s": 3600, "crit_instant": 95}
+    rng = random.Random(0)
+
+    r = simular_mostra(e, mostra, 0, parametres, rng, 0.0, 0.0)
+
+    assert a1.canals == 20
+    assert a2.estat_energia == EstatEnergia.OFF
