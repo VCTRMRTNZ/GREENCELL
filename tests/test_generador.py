@@ -105,6 +105,18 @@ def test_generar_escenari_fallada(tmp_path, monkeypatch):
         if fila["id_antena"] == "EST01/ANT01"
     ]
     
+    files_altra_antena = [fila for fila in files if fila ["id_antena"] == "EST01/ANT02"]
+    
+    assert all(fila["canals_utilitzats"] != "" for fila in files_altra_antena)
+    
+    assert len(files_antena) == 4
+    
+    assert files_antena [0]["canals_utilitzats"] != ""
+    assert files_antena [1]["canals_utilitzats"] != ""
+    
+    assert files_antena [2]["canals_utilitzats"] == ""
+    assert files_antena [3]["canals_utilitzats"] == ""
+    
 def test_generar_escenari_collapse_ocupacio_alta(tmp_path, monkeypatch):
     import greencell.generador as generador
     
@@ -208,3 +220,99 @@ def test_generar_collapse_reproductible(tmp_path, monkeypatch):
     
     assert ruta1.read_text(encoding="utf-8") == ruta2.read_text(encoding="utf-8")  
          
+@pytest.mark.parametrize("durada",[-5,10.5,True,False])
+def test_generar_escenari_durada_invalida_valors(tmp_path, durada):
+    with pytest.raises(ValueError):
+        generar_escenari("normal", durada, 42, tmp_path / "error.csv")
+
+def test_generar_escenari_normal_sense_fallades(tmp_path, monkeypatch):
+    import greencell.generador as generador
+    
+    monkeypatch.setattr(generador, "llegir_antenes", lambda ruta: antenes_prova(),)
+    ruta = tmp_path / "normal.csv"
+    
+    generar_escenari("normal", 20, 42, ruta)
+    
+    with open(ruta, encoding = "utf-8", newline="") as fitxer:
+        files = list(csv.DictReader(fitxer))
+    
+    assert len(files) == 8
+    assert all(fila["canals_utilitzats"] != "" for fila in files)
+        
+def test_generar_escenari_fallada_reproductible(tmp_path, monkeypatch):
+    import greencell.generador as generador
+    
+    monkeypatch.setattr(generador, "llegir_antenes", lambda ruta: antenes_prova(),)
+    
+    ruta1 = tmp_path / "fallada1.csv"
+    ruta2 = tmp_path / "fallada2.csv"
+    
+    generar_escenari("fallada", 20, 42, ruta1)
+    generar_escenari("fallada", 20, 42, ruta2)
+    
+    assert ruta1.read_text(encoding="utf-8") == ruta2.read_text(encoding="utf-8")
+
+@pytest.mark.parametrize("tipus", ["fallada", "collapse"])
+def test_generar_escenari_durada_insuficient_per_tipus(tmp_path, tipus):
+    with pytest.raises(ValueError):
+        generar_escenari(tipus, 5, 42, tmp_path / "error.csv")
+        
+def test_generar_escenari_fallada_durada_imparell(tmp_path, monkeypatch):
+    import greencell.generador as generador
+    
+    monkeypatch.setattr(generador, "llegir_antenes", lambda ruta: antenes_prova(),)
+    
+    ruta = tmp_path / "fallada.csv"
+    
+    generar_escenari("fallada", 25, 42, ruta)
+    
+    with open(ruta, encoding = "utf-8", newline="") as fitxer:
+        files = list(csv.DictReader(fitxer))
+    
+    files_antena = [
+        fila for fila in files
+        if fila["id_antena"] == "EST01/ANT01"
+    ]
+
+    assert len(files_antena) == 5
+
+    assert all(
+        fila["canals_utilitzats"] != ""
+        for fila in files_antena[:3]
+    )
+
+    assert all(
+        fila["canals_utilitzats"] == ""
+        for fila in files_antena[3:]
+    )    
+
+def test_generar_collapse_mante_ocupacio_antenes_restants(tmp_path, monkeypatch):
+    import greencell.generador as generador
+
+    antenes = antenes_prova()
+
+    monkeypatch.setattr(
+        generador,
+        "llegir_antenes",
+        lambda ruta: antenes,
+    )
+
+    ruta = tmp_path / "collapse.csv"
+
+    generar_escenari("collapse", 20, 42, ruta)
+
+    with open(ruta, encoding="utf-8", newline="") as fitxer:
+        files = list(csv.DictReader(fitxer))
+
+    files_altra_antena = [
+        fila for fila in files
+        if fila["id_antena"] == "EST01/ANT02"
+    ]
+
+    minim = ceil(0.90 * 50)
+
+    assert len(files_altra_antena) == 4
+
+    for fila in files_altra_antena:
+        canals = int(fila["canals_utilitzats"])
+        assert minim <= canals <= 50
