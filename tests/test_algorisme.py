@@ -592,3 +592,17 @@ def test_augmentar_capacitat_buida_historial():
     augmentar_capacitat(e1, parametres)
 
     assert len(e1.historial_ocupacio) == 0
+
+def test_antena_a_obrir_tria_la_off_de_menys_potencia_max():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 120.0)
+    a3 = Antena("A3", 100, 20.0, 80.0)
+
+    a1.canals = 96
+    a2.estat_energia = EstatEnergia.OFF
+    a3.estat_energia = EstatEnergia.OFF
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    assert antena_a_obrir(e1, 80) is a3
