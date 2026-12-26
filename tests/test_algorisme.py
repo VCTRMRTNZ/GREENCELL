@@ -1,7 +1,7 @@
 """Test de l'algorime de Greencell"""
 
-from greencell.models import Antena, Estacio, EstatEnergia, Admissio
-from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells, detectar_fallades, antena_a_obrir, cal_augmentar_capacitat, tendencia_creixent
+from greencell.models import Antena, Estacio, EstatEnergia, Admissio, Nivell, Avis
+from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells, detectar_fallades, antena_a_obrir, cal_augmentar_capacitat, tendencia_creixent, augmentar_capacitat
 
 import random
 
@@ -512,3 +512,78 @@ def test_cal_augmentar_fals_si_creixent_pero_no_high():
         e1.historial_ocupacio.append(valor)
 
     assert cal_augmentar_capacitat(e1, parametres, 0) is False
+
+def test_augmentar_capacitat_obre_antena_apagada():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 96
+    a2.canals = 96
+    a3.estat_energia = EstatEnergia.OFF
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    augmentar_capacitat(e1, parametres)
+
+    assert a3.estat_energia == EstatEnergia.ON
+    assert a3.admissio == Admissio.ADMISSIO
+    assert e1.nivell() == Nivell.MID
+
+def test_augmentar_capacitat_s_atura_quan_ja_es_mid():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 96
+    a2.estat_energia = EstatEnergia.OFF
+    a3.estat_energia = EstatEnergia.OFF
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    augmentar_capacitat(e1, parametres)
+
+    assert a2.estat_energia == EstatEnergia.ON
+    assert a2.admissio == Admissio.ADMISSIO
+    assert a3.estat_energia == EstatEnergia.OFF
+    assert e1.nivell() == Nivell.MID
+
+def test_augmentar_capacitat_avisa_si_no_queden_antenes():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 96
+    a2.canals = 96
+    a3.canals = 96
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    assert augmentar_capacitat(e1, parametres) == [Avis.CALEN_MES_ANTENES]
+
+def test_augmentar_capacitat_buida_historial():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 96
+    a2.canals = 96
+    a3.canals = 96
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    augmentar_capacitat(e1, parametres)
+
+    assert len(e1.historial_ocupacio) == 0
