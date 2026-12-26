@@ -584,6 +584,11 @@ def test_augmentar_capacitat_buida_historial():
 
     parametres = {"crit_instant": 95}
 
+    llista = [70 + i * 0.5 for i in range(24)]
+
+    for valor in llista:
+        e1.historial_ocupacio.append(valor)
+
     augmentar_capacitat(e1, parametres)
 
     assert len(e1.historial_ocupacio) == 0
