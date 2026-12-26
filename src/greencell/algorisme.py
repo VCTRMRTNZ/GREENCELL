@@ -59,10 +59,14 @@ def antena_a_obrir(estacio, percentatge):
             return max(no_admissio, key=lambda a: a.canals_totals)
         else:
             return min(no_admissio, key=lambda a: a.canals_totals)
-        
-    for a in estacio.antenes:   
+    apagades = []
+    for a in estacio.antenes:
         if a.estat_energia == EstatEnergia.OFF and not a.en_fallada:
-            return a
+            apagades.append(a)
+
+    if apagades:
+        return min(apagades, key=lambda a: a.potencia_max)
+    
     return None
 
 def cal_augmentar_capacitat(estacio, parametres, sobrants):
