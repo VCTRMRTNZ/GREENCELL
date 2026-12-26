@@ -1,8 +1,8 @@
 import csv
 import random
-from greencell.dades import llegir_antenes
-
 from math import ceil
+
+from greencell.dades import llegir_antenes
 
 def generar_escenari(tipus, durada_s, llavor, ruta):
     tipus_valids = ("normal", "fallada", "collapse")
