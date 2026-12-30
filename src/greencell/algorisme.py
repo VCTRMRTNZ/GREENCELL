@@ -107,3 +107,7 @@ def augmentar_capacitat(estacio, parametres):
     estacio.historial_ocupacio.clear()
 
     return avisos
+
+def antena_candidata_dormir(estacio):
+
+    return min(estacio.antenes_en(EstatEnergia.ON, Admissio.ADMISSIO), key=lambda a: a.canals, default=None)
