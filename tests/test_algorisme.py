@@ -1,7 +1,7 @@
 """Test de l'algorime de Greencell"""
 
 from greencell.models import Antena, Estacio, EstatEnergia, Admissio, Nivell, Avis
-from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells, detectar_fallades, antena_a_obrir, cal_augmentar_capacitat, tendencia_creixent, augmentar_capacitat
+from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells, detectar_fallades, antena_a_obrir, cal_augmentar_capacitat, tendencia_creixent, augmentar_capacitat, antena_candidata_dormir
 
 import random
 
@@ -606,3 +606,51 @@ def test_antena_a_obrir_tria_la_off_de_menys_potencia_max():
     e1 = Estacio("E1", [a1, a2, a3])
 
     assert antena_a_obrir(e1, 80) is a3
+
+def test_antena_candidata_dormir_tria_la_de_menys_canals():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 120.0)
+    a3 = Antena("A3", 100, 20.0, 80.0)
+
+    a1.canals = 50
+    a2.canals = 20
+    a3.canals = 80
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    assert antena_candidata_dormir(e1) is a2
+
+def test_antena_candidata_dormir_ignora_les_que_no_estan_en_admissio():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 120.0)
+    a3 = Antena("A3", 100, 20.0, 80.0)
+    a4 = Antena("A4", 100, 20.0, 80.0)
+
+    a1.canals = 50
+
+    a2.canals = 20
+    a2.admissio = Admissio.NO_ADMISSIO
+
+    a3.canals = 80
+
+    a4.estat_energia = EstatEnergia.OFF
+    
+    e1 = Estacio("E1", [a1, a2, a3, a4])
+
+    assert antena_candidata_dormir(e1) is a1
+
+def test_antena_candidata_dormir_retorna_none_si_no_n_hi_ha():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 120.0)
+    a3 = Antena("A3", 100, 20.0, 80.0)
+
+    a1.estat_energia = EstatEnergia.OFF
+    a2.estat_energia = EstatEnergia.OFF
+    a3.estat_energia = EstatEnergia.OFF
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    assert antena_candidata_dormir(e1) is None
