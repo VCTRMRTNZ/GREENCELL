@@ -1,7 +1,7 @@
 """Test de l'algorime de Greencell"""
 
-from greencell.models import Antena, Estacio, EstatEnergia, Admissio
-from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells, detectar_fallades
+from greencell.models import Antena, Estacio, EstatEnergia, Admissio, Nivell, Avis
+from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells, detectar_fallades, antena_a_obrir, cal_augmentar_capacitat, tendencia_creixent, augmentar_capacitat
 
 import random
 
@@ -258,3 +258,351 @@ def test_detectar_fallades_guarda_ultim_valor():
     assert a2.en_fallada == False    
 
     assert fall == []
+
+def test_antena_a_obrir_tria_antena_off_si_no_hi_ha_no_admissio():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a3.estat_energia = EstatEnergia.OFF
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    assert antena_a_obrir(e1, 80.0) is a3
+
+def test_antena_a_obrir_retorna_none_si_no_hi_ha_candidates():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    
+    e1 = Estacio("E1", [a1, a2])
+
+    assert antena_a_obrir(e1, 80.0) is None
+
+def test_antena_a_obrir_prefereix_no_admissio_a_off():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a2.admissio = Admissio.NO_ADMISSIO
+    a3.estat_energia = EstatEnergia.OFF
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    assert antena_a_obrir(e1, 80.0) is a2
+
+def test_antena_a_obrir_no_admissio_tria_la_petita_si_percentatge_baix():
+
+    a1 = Antena("A1", 50, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+
+    a1.admissio = Admissio.NO_ADMISSIO
+    a2.admissio = Admissio.NO_ADMISSIO
+    
+    e1 = Estacio("E1", [a1, a2])
+
+    assert antena_a_obrir(e1, 90.0) is a1
+    assert antena_a_obrir(e1, 95.0) is a1 #prova amb el valor frontera
+
+def test_antena_a_obrir_no_admissio_tria_la_gran_si_percentatge_critic():
+
+    a1 = Antena("A1", 50, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+
+    a1.admissio = Admissio.NO_ADMISSIO
+    a2.admissio = Admissio.NO_ADMISSIO
+    
+    e1 = Estacio("E1", [a1, a2])
+
+    assert antena_a_obrir(e1, 96.0) is a2
+
+def test_cal_augmentar_capacitat_fals_si_no_passa_res():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 40
+    a2.canals = 40
+    a3.canals = 40
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    assert cal_augmentar_capacitat(e1, parametres, 0) is False
+
+def test_cal_augmentar_capacitat_cert_si_hi_ha_sobrants():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 40
+    a2.canals = 40
+    a3.canals = 40
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    assert cal_augmentar_capacitat(e1, parametres, 5) is True
+
+def test_cal_augmentar_capacitat_cert_si_percentatge_supera_95():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 96
+    a2.canals = 96
+    a3.canals = 96
+
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    assert cal_augmentar_capacitat(e1, parametres, 0) is True
+
+def test_cal_augmentar_capacitat_fals_si_percentatge_es_95():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 95
+    a2.canals = 95
+    a3.canals = 95
+
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    assert cal_augmentar_capacitat(e1, parametres, 0) is False
+
+def test_cal_augmentar_capacitat_cert_si_historial_ple_tot_crit():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 40
+    a2.canals = 40
+    a3.canals = 40
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    for _ in range(24):
+        e1.historial_ocupacio.append(92.0)
+
+    assert cal_augmentar_capacitat(e1, parametres, 0) is True
+
+def test_cal_augmentar_capacitat_fals_si_historial_no_esta_ple():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 40
+    a2.canals = 40
+    a3.canals = 40
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    for _ in range(23):
+        e1.historial_ocupacio.append(92.0)
+
+    assert cal_augmentar_capacitat(e1, parametres, 0) is False
+
+def test_cal_augmentar_capacitat_fals_si_una_mostra_no_es_crit():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 40
+    a2.canals = 40
+    a3.canals = 40
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    for _ in range(24):
+        e1.historial_ocupacio.append(92.0)
+    e1.historial_ocupacio.append(85.0)
+
+    assert cal_augmentar_capacitat(e1, parametres, 0) is False
+
+def test_tendencia_creixent_cert_si_puja():
+
+    assert tendencia_creixent([70 + i * 0.5 for i in range(24)]) is True
+
+def test_tendencia_creixent_fals_si_es_constant():
+
+    assert tendencia_creixent([80.0] * 24) is False
+
+def test_tendencia_creixent_fals_si_baixa():
+
+    assert tendencia_creixent([80 - i * 0.5 for i in range(24)]) is False
+
+def test_cal_augmentar_cert_si_high_i_creixent():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 80
+    a2.canals = 80
+    a3.canals = 80
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    llista = [70 + i * 0.5 for i in range(24)]
+
+    for valor in llista:
+        e1.historial_ocupacio.append(valor)
+
+    assert cal_augmentar_capacitat(e1, parametres, 0) is True
+
+def test_cal_augmentar_fals_si_high_i_constant():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 80
+    a2.canals = 80
+    a3.canals = 80
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    for _ in range(24):
+        e1.historial_ocupacio.append(80.0)
+
+    assert cal_augmentar_capacitat(e1, parametres, 0) is False
+
+def test_cal_augmentar_fals_si_creixent_pero_no_high():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 50
+    a2.canals = 50
+    a3.canals = 50
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    llista = [70 + i * 0.5 for i in range(24)]
+
+    for valor in llista:
+        e1.historial_ocupacio.append(valor)
+
+    assert cal_augmentar_capacitat(e1, parametres, 0) is False
+
+def test_augmentar_capacitat_obre_antena_apagada():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 96
+    a2.canals = 96
+    a3.estat_energia = EstatEnergia.OFF
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    augmentar_capacitat(e1, parametres)
+
+    assert a3.estat_energia == EstatEnergia.ON
+    assert a3.admissio == Admissio.ADMISSIO
+    assert e1.nivell() == Nivell.MID
+
+def test_augmentar_capacitat_s_atura_quan_ja_es_mid():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 96
+    a2.estat_energia = EstatEnergia.OFF
+    a3.estat_energia = EstatEnergia.OFF
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    augmentar_capacitat(e1, parametres)
+
+    assert a2.estat_energia == EstatEnergia.ON
+    assert a2.admissio == Admissio.ADMISSIO
+    assert a3.estat_energia == EstatEnergia.OFF
+    assert e1.nivell() == Nivell.MID
+
+def test_augmentar_capacitat_avisa_si_no_queden_antenes():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 96
+    a2.canals = 96
+    a3.canals = 96
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    assert augmentar_capacitat(e1, parametres) == [Avis.CALEN_MES_ANTENES]
+
+def test_augmentar_capacitat_buida_historial():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+
+    a1.canals = 96
+    a2.canals = 96
+    a3.canals = 96
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"crit_instant": 95}
+
+    llista = [70 + i * 0.5 for i in range(24)]
+
+    for valor in llista:
+        e1.historial_ocupacio.append(valor)
+
+    augmentar_capacitat(e1, parametres)
+
+    assert len(e1.historial_ocupacio) == 0
+
+def test_antena_a_obrir_tria_la_off_de_menys_potencia_max():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 120.0)
+    a3 = Antena("A3", 100, 20.0, 80.0)
+
+    a1.canals = 96
+    a2.estat_energia = EstatEnergia.OFF
+    a3.estat_energia = EstatEnergia.OFF
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    assert antena_a_obrir(e1, 80) is a3

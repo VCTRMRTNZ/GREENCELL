@@ -136,7 +136,12 @@ Una fila per antena dins d'un `ResultatMostra`. Tots els camps són obligatoris.
 | | `estalvi_percent(energia_ref, energia_opt)` | `float` |
 | `algorisme.py` (Víctor) | `aplicar_desconnexions(estacio, rng, p_desconnexio)` | `None` |
 | | `repartir(estacio, n, limit_ompliment)` | `int` amb els canals sense col·locar; només usa antenes ON i ADMISSIO, per pendent creixent; fase 1 fins al `limit_ompliment` i fase 2 fins al 100 % |
-| | `calcular_nivells(estacio, parametres)` | `None`; afegeix el percentatge de l'estació a `historial_ocupacio`. La demanda `D` l'afegeix el simulador a `historial_demanda`. `parametres` no s'usa encara (reservat per a la regla 5A) |
+| | `calcular_nivells(estacio, parametres)` | `None`; afegeix el percentatge de l'estació a `historial_ocupacio`. La demanda `D` l'afegeix el simulador a `historial_demanda`. `parametres` no s'usa |
+| | `detectar_fallades(estacio, mostra)` | `list[str]` amb els ids de les antenes en fallada (mostra `None`); les posa OFF amb 0 canals i `en_fallada=True`, i recupera (ON i ADMISSIO) les que tornen a tenir valor. Vegeu la secció 8 |
+| | `antena_a_obrir(estacio, percentatge)` | `Antena \| None`. Tria quina antena s'ha d'obrir: primer les `ON` en `NO_ADMISSIO` (la de més `canals_totals` si `percentatge` supera el 95 %, la de menys si no) i, si no n'hi ha, la OFF de menys potencia_max que no estigui en fallada; `None` si no en queda cap |
+| | `tendencia_creixent(historial)` | `bool`; `True` si la mitjana de la segona meitat de l'historial és més gran que la de la primera |
+| | `cal_augmentar_capacitat(estacio, parametres, sobrants)` | `bool`; `True` si es compleix algun dels disparadors de la secció 9 |
+| | `augmentar_capacitat(estacio, parametres)` | `list[Avis]`; obre antenes amb `antena_a_obrir` (les deixa `ON` i `ADMISSIO`) mentre l'estació sigui `HIGH` o `CRIT` i en quedin; després buida `historial_ocupacio`. Retorna `[Avis.CALEN_MES_ANTENES]` si l'estació segueix en `CRIT`, o `[]` |
 | `simulador.py` (Víctor) | `simular(estacions, mostres, parametres, rng)` | generador de `ResultatMostra` |
 | `informes.py` (Kevin) | `construir_informe(resultat)` | `str` amb colors; no imprimeix |
 | | `desar_csv(resultats, ruta)` | `None` |
@@ -188,3 +193,24 @@ Un fitxer `tests/test_<modul>.py` per mòdul; funcions `test_<què>_<resultat>`,
 - `Antena` guanya `en_fallada: bool = False`, al final dels atributs.
 - Mentre duri la fallada, l'antena està OFF amb 0 canals i `en_fallada=True`, i a cada mostra surt l'avís `FALLADA_ANTENA`. La demanda de l'estació segueix comptant el seu `ultim_valor`.
 - Quan torna a arribar un valor, l'antena passa a ON i ADMISSIÓ, amb `en_fallada=False` i sense avís.
+
+## 9. Regla 5A: augmentar capacitat
+
+`simular_mostra` aplica la regla just després de `calcular_nivells` (la mostra actual ja és a `historial_ocupacio`) i abans de calcular la potència:
+
+1. Si `cal_augmentar_capacitat(...)` és `True`, crida `augmentar_capacitat(...)`.
+2. Si queda demanda sense col·locar (`sobrants > 0`), la reparteix de nou amb `repartir`, ara que hi ha antenes obertes.
+3. Els avisos que retorna `augmentar_capacitat` s'afegeixen als `avisos` del resultat.
+
+Disparadors de `cal_augmentar_capacitat` (n'hi ha prou amb un):
+
+- Hi ha demanda sense cobrir (`sobrants > 0`).
+- El percentatge de l'estació supera `crit_instant`.
+- L'historial és ple (`finestra` mostres) i totes són de nivell `CRIT`.
+- L'historial és ple, l'estació és `HIGH` o `CRIT` i `tendencia_creixent(historial_ocupacio)` és `True`.
+
+Efectes visibles:
+
+- `parametres` de `simular_mostra` ha de portar la clau `crit_instant`.
+- `ResultatMostra.avisos` pot contenir `CALEN_MES_ANTENES`.
+- Una antena acabada d'obrir entra amb 0 canals fins que `repartir` hi col·loca demanda.

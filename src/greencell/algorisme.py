@@ -1,6 +1,7 @@
 """Algorisme de Greencell"""
 
-from greencell.models import Estacio, EstatEnergia, Admissio
+from greencell.models import Estacio, EstatEnergia, Admissio, Nivell, Avis
+from greencell.models import nivell_de
 
 def repartir(estacio: Estacio, n: int, limit_ompliment: int) -> int:
 
@@ -46,3 +47,63 @@ def detectar_fallades(estacio, mostra):
         if valor is not None:
             a.ultim_valor = valor
     return ids_en_fallada
+
+def antena_a_obrir(estacio, percentatge):
+    no_admissio = []
+    for a in estacio.antenes:
+        if a.estat_energia == EstatEnergia.ON and a.admissio == Admissio.NO_ADMISSIO:
+            no_admissio.append(a)
+
+    if no_admissio:
+        if percentatge > 95:
+            return max(no_admissio, key=lambda a: a.canals_totals)
+        else:
+            return min(no_admissio, key=lambda a: a.canals_totals)
+    apagades = []
+    for a in estacio.antenes:
+        if a.estat_energia == EstatEnergia.OFF and not a.en_fallada:
+            apagades.append(a)
+
+    if apagades:
+        return min(apagades, key=lambda a: a.potencia_max)
+    
+    return None
+
+def cal_augmentar_capacitat(estacio, parametres, sobrants):
+    if sobrants > 0:
+        return True
+    if estacio.percentatge() > parametres["crit_instant"]:
+        return True
+    if len(estacio.historial_ocupacio) == estacio.finestra and all(nivell_de(p) == Nivell.CRIT for p in estacio.historial_ocupacio):
+        return True
+    if len(estacio.historial_ocupacio) == estacio.finestra and estacio.nivell() in (Nivell.HIGH, Nivell.CRIT) and tendencia_creixent(estacio.historial_ocupacio):
+        return True
+    return False
+
+def tendencia_creixent(historial):
+
+    valors = list(historial)
+
+    mig = len(valors) // 2
+
+    if sum(valors[mig:]) / len(valors[mig:]) > sum(valors[:mig]) / len(valors[:mig]):
+        return True
+    else:
+        return False
+
+def augmentar_capacitat(estacio, parametres):
+
+    while estacio.nivell() in [Nivell.HIGH, Nivell.CRIT]:
+        antena = antena_a_obrir(estacio, estacio.percentatge())
+        if antena == None:
+            break
+        antena.estat_energia = EstatEnergia.ON
+        antena.admissio = Admissio.ADMISSIO
+
+    avisos = []
+    if estacio.nivell() == Nivell.CRIT:
+        avisos.append(Avis.CALEN_MES_ANTENES)
+
+    estacio.historial_ocupacio.clear()
+
+    return avisos
