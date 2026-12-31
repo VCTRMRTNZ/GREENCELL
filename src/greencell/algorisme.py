@@ -111,3 +111,16 @@ def augmentar_capacitat(estacio, parametres):
 def antena_candidata_dormir(estacio):
 
     return min(estacio.antenes_en(EstatEnergia.ON, Admissio.ADMISSIO), key=lambda a: a.canals, default=None)
+
+def cal_posar_no_admissio(estacio, parametres) -> bool:
+
+    if ((len(estacio.historial_demanda) == estacio.finestra) and 
+        (list(estacio.antenes_en(EstatEnergia.ON, Admissio.NO_ADMISSIO)) == []) and 
+        (len(list(estacio.antenes_en(EstatEnergia.ON, Admissio.ADMISSIO))) >= 2) and 
+        (((sum(estacio.historial_demanda)/len(estacio.historial_demanda))/(estacio.capacitat_activa() - antena_candidata_dormir(estacio).canals_totals))*100 < parametres["marge_dormir"]) and 
+        (tendencia_creixent(estacio.historial_demanda) is False)):
+
+        return True
+    else:
+        return False
+
