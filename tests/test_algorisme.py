@@ -1,7 +1,7 @@
 """Test de l'algorime de Greencell"""
 
 from greencell.models import Antena, Estacio, EstatEnergia, Admissio, Nivell, Avis
-from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells, detectar_fallades, antena_a_obrir, cal_augmentar_capacitat, tendencia_creixent, augmentar_capacitat, antena_candidata_dormir
+from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells, detectar_fallades, antena_a_obrir, cal_augmentar_capacitat, tendencia_creixent, augmentar_capacitat, antena_candidata_dormir, cal_posar_no_admissio
 
 import random
 
@@ -654,3 +654,122 @@ def test_antena_candidata_dormir_retorna_none_si_no_n_hi_ha():
     e1 = Estacio("E1", [a1, a2, a3])
 
     assert antena_candidata_dormir(e1) is None
+
+def test_cal_posar_no_admissio_cert_si_demanda_baixa():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 120.0)
+    a3 = Antena("A3", 100, 20.0, 80.0)
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    for valor in [120] * 24:
+        e1.historial_demanda.append(valor)
+
+    parametres = {"marge_dormir": 65}
+
+    assert cal_posar_no_admissio(e1, parametres) is True
+
+def test_cal_posar_no_admissio_fals_si_demanda_alta():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 120.0)
+    a3 = Antena("A3", 100, 20.0, 80.0)
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    for valor in [147] * 24:
+        e1.historial_demanda.append(valor)
+
+    parametres = {"marge_dormir": 65}
+
+    assert cal_posar_no_admissio(e1, parametres) is False
+
+def test_cal_posar_no_admissio_fals_al_limit_del_marge():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 120.0)
+    a3 = Antena("A3", 100, 20.0, 80.0)
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    for valor in [130] * 24:
+        e1.historial_demanda.append(valor)
+
+    parametres = {"marge_dormir": 65}
+
+    assert cal_posar_no_admissio(e1, parametres) is False
+
+def test_cal_posar_no_admissio_fals_si_historial_incomplet():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 120.0)
+    a3 = Antena("A3", 100, 20.0, 80.0)
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    for valor in [120] * 23:
+        e1.historial_demanda.append(valor)
+
+    parametres = {"marge_dormir": 65}
+
+    assert cal_posar_no_admissio(e1, parametres) is False
+
+def test_cal_posar_no_admissio_fals_si_demanda_creix():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 120.0)
+    a3 = Antena("A3", 100, 20.0, 80.0)
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    for valor in [60 + i for i in range(24)]:
+        e1.historial_demanda.append(valor)
+
+    parametres = {"marge_dormir": 65}
+
+    assert cal_posar_no_admissio(e1, parametres) is False
+
+def test_cal_posar_no_admissio_fals_si_ja_hi_ha_una_en_no_admissio():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 120.0)
+    a3 = Antena("A3", 100, 20.0, 80.0)
+
+    a1.admissio = Admissio.NO_ADMISSIO
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    parametres = {"marge_dormir": 65}
+
+    for valor in [50] * 24:
+        e1.historial_demanda.append(valor)
+    
+    assert cal_posar_no_admissio(e1, parametres) is False
+
+def test_cal_posar_no_admissio_fals_si_no_hi_ha_dues_en_admissio():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 120.0)
+
+    a1.estat_energia = EstatEnergia.OFF
+    
+    e1 = Estacio("E1", [a1, a2])
+
+    parametres = {"marge_dormir": 65}
+
+    assert cal_posar_no_admissio(e1, parametres) is False
+
+def test_cal_posar_no_admissio_cert_amb_dues_antenes_en_admissio():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 120.0)
+    
+    e1 = Estacio("E1", [a1, a2])
+
+    parametres = {"marge_dormir": 65}
+
+    for valor in [50] * 24:
+        e1.historial_demanda.append(valor)
+
+    assert cal_posar_no_admissio(e1, parametres) is True
