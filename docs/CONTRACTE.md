@@ -141,7 +141,10 @@ Una fila per antena dins d'un `ResultatMostra`. Tots els camps són obligatoris.
 | | `antena_a_obrir(estacio, percentatge)` | `Antena \| None`. Tria quina antena s'ha d'obrir: primer les `ON` en `NO_ADMISSIO` (la de més `canals_totals` si `percentatge` supera el 95 %, la de menys si no) i, si no n'hi ha, la OFF de menys potencia_max que no estigui en fallada; `None` si no en queda cap |
 | | `tendencia_creixent(historial)` | `bool`; `True` si la mitjana de la segona meitat de l'historial és més gran que la de la primera |
 | | `cal_augmentar_capacitat(estacio, parametres, sobrants)` | `bool`; `True` si es compleix algun dels disparadors de la secció 9 |
-| | `augmentar_capacitat(estacio, parametres)` | `list[Avis]`; obre antenes amb `antena_a_obrir` (les deixa `ON` i `ADMISSIO`) mentre l'estació sigui `HIGH` o `CRIT` i en quedin; després buida `historial_ocupacio`. Retorna `[Avis.CALEN_MES_ANTENES]` si l'estació segueix en `CRIT`, o `[]` |
+| | `augmentar_capacitat(estacio, parametres)` | `list[Avis]`; obre antenes amb `antena_a_obrir` (les deixa `ON` i `ADMISSIO`) mentre l'estació sigui `HIGH` o `CRIT` i en quedin; després buida `historial_ocupacio` i `historial_demanda`. Retorna `[Avis.CALEN_MES_ANTENES]` si l'estació segueix en `CRIT`, o `[]` |
+| | `antena_candidata_dormir(estacio)` | `Antena \| None`; l'antena `ON` i en `ADMISSIO` amb menys canals, o `None` si no n'hi ha cap |
+| | `cal_posar_no_admissio(estacio, parametres)` | `bool`; `True` si es compleix el que diu la secció 10 |
+| | `posar_no_admissio(estacio)` | `None`; posa la candidata en `NO_ADMISSIO`, posa a 0 `mostres_en_no_admissio` i buida `historial_demanda` i `historial_ocupacio` |
 | `simulador.py` (Víctor) | `simular(estacions, mostres, parametres, rng)` | generador de `ResultatMostra` |
 | `informes.py` (Kevin) | `construir_informe(resultat)` | `str` amb colors; no imprimeix |
 | | `desar_csv(resultats, ruta)` | `None` |
@@ -214,3 +217,20 @@ Efectes visibles:
 - `parametres` de `simular_mostra` ha de portar la clau `crit_instant`.
 - `ResultatMostra.avisos` pot contenir `CALEN_MES_ANTENES`.
 - Una antena acabada d'obrir entra amb 0 canals fins que `repartir` hi col·loca demanda.
+
+## 10. Regla 5B: posar una antena en NO ADMISSIÓ
+
+`simular_mostra` afegeix la demanda a `historial_demanda` just després de `calcular_nivells`, abans de decidir. Si no s'ha fet 5A en aquesta mostra, aplica 5B (com a alternativa: o una o l'altra).
+
+`cal_posar_no_admissio` retorna `True` si es compleixen totes aquestes condicions:
+
+- `historial_demanda` és ple (`finestra` mostres).
+- No hi ha cap antena `ON` en `NO_ADMISSIO`.
+- Hi ha almenys 2 antenes `ON` i `ADMISSIO`.
+- La demanda projectada és menor que `marge_dormir`: la mitjana de `historial_demanda` dividida per la capacitat activa sense la candidata, per 100.
+- La demanda no creix (`tendencia_creixent(historial_demanda)` és fals).
+
+Efectes visibles:
+
+- `parametres` de `simular_mostra` ha de portar la clau `marge_dormir`.
+- Una antena en `NO_ADMISSIO` continua `ON` amb els canals que ja té; no n'accepta de nous. L'apagat arriba amb la regla de buidatge.
