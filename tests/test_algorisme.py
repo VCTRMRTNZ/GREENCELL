@@ -1,7 +1,11 @@
 """Test de l'algorime de Greencell"""
 
 from greencell.models import Antena, Estacio, EstatEnergia, Admissio, Nivell, Avis
-from greencell.algorisme import repartir, aplicar_desconnexions, calcular_nivells, detectar_fallades, antena_a_obrir, cal_augmentar_capacitat, tendencia_creixent, augmentar_capacitat, antena_candidata_dormir, cal_posar_no_admissio
+from greencell.algorisme import (
+    repartir, aplicar_desconnexions, calcular_nivells,
+    detectar_fallades, antena_a_obrir, cal_augmentar_capacitat,
+    tendencia_creixent, augmentar_capacitat, antena_candidata_dormir,
+    cal_posar_no_admissio, posar_no_admissio)
 
 import random
 
@@ -588,10 +592,12 @@ def test_augmentar_capacitat_buida_historial():
 
     for valor in llista:
         e1.historial_ocupacio.append(valor)
+        e1.historial_demanda.append(valor)
 
     augmentar_capacitat(e1, parametres)
 
     assert len(e1.historial_ocupacio) == 0
+    assert len(e1.historial_demanda) == 0
 
 def test_antena_a_obrir_tria_la_off_de_menys_potencia_max():
 
@@ -773,3 +779,67 @@ def test_cal_posar_no_admissio_cert_amb_dues_antenes_en_admissio():
         e1.historial_demanda.append(valor)
 
     assert cal_posar_no_admissio(e1, parametres) is True
+
+def test_posar_no_admissio_canvia_la_candidata():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 120.0)
+    a3 = Antena("A3", 100, 20.0, 80.0)
+
+    a1.canals = 50
+    a2.canals = 20
+    a3.canals = 80
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    posar_no_admissio(e1)
+
+    assert a2.admissio == Admissio.NO_ADMISSIO
+    assert a2.estat_energia == EstatEnergia.ON
+    assert a1.admissio == Admissio.ADMISSIO
+    assert a3.admissio == Admissio.ADMISSIO
+
+def test_posar_no_admissio_buida_els_historials():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 120.0)
+    a3 = Antena("A3", 100, 20.0, 80.0)
+
+    a1.canals = 50
+    a2.canals = 20
+    a2.canals = 80
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    for valor in [50] * 24:
+        e1.historial_demanda.append(valor)
+        e1.historial_ocupacio.append(valor)
+
+    posar_no_admissio(e1)
+
+    assert len(e1.historial_ocupacio) == 0
+    assert len(e1.historial_demanda) == 0
+
+def test_posar_no_admissio_no_fa_res_si_no_hi_ha_candidata():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 120.0)
+    a3 = Antena("A3", 100, 20.0, 80.0)
+
+    a1.estat_energia = EstatEnergia.OFF
+    a2.estat_energia = EstatEnergia.OFF
+    a2.estat_energia = EstatEnergia.OFF
+    
+    e1 = Estacio("E1", [a1, a2, a3])
+
+    for valor in [50] * 24:
+        e1.historial_demanda.append(valor)
+        e1.historial_ocupacio.append(valor)
+
+    historial1_antic = e1.historial_ocupacio
+    historial2_antic = e1.historial_demanda
+
+    posar_no_admissio(e1)
+
+    assert e1.historial_ocupacio == historial1_antic
+    assert e1.historial_demanda == historial2_antic
