@@ -395,3 +395,54 @@ def test_simular_mostra_no_obre_antenes_si_no_cal():
 
     assert a1.canals == 20
     assert a2.estat_energia == EstatEnergia.OFF
+
+def test_simular_mostra_posa_una_antena_en_no_admissio_amb_demanda_baixa():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+    
+    e = Estacio("E1", [a1, a2, a3])
+
+    mostra = {"A1": 20, "A2": 20, "A3": 20}
+    parametres = {"p_desconnexio": 0.0, "limit_ompliment": 100, "mostra_s": 3600, "crit_instant": 95, "marge_dormir": 65}
+    rng = random.Random(0)
+
+    for _ in range(24):
+        simular_mostra(e, mostra, 0, parametres, rng, 0.0, 0.0)
+
+    assert len([a for a in e.antenes if a.admissio == Admissio.NO_ADMISSIO]) == 1
+
+def test_simular_mostra_no_posa_cap_antena_en_no_admissio_amb_historial_incomplet():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+    
+    e = Estacio("E1", [a1, a2, a3])
+
+    mostra = {"A1": 20, "A2": 20, "A3": 20}
+    parametres = {"p_desconnexio": 0.0, "limit_ompliment": 100, "mostra_s": 3600, "crit_instant": 95, "marge_dormir": 65}
+    rng = random.Random(0)
+
+    for _ in range(23):
+        simular_mostra(e, mostra, 0, parametres, rng, 0.0, 0.0)
+
+    assert len([a for a in e.antenes if a.admissio == Admissio.NO_ADMISSIO]) == 0
+
+def test_simular_mostra_nomes_posa_una_antena_en_no_admissio_a_la_vegada():
+
+    a1 = Antena("A1", 100, 20.0, 100.0)
+    a2 = Antena("A2", 100, 20.0, 80.0)
+    a3 = Antena("A3", 100, 20.0, 120.0)
+    
+    e = Estacio("E1", [a1, a2, a3])
+
+    mostra = {"A1": 20, "A2": 20, "A3": 20}
+    parametres = {"p_desconnexio": 0.0, "limit_ompliment": 100, "mostra_s": 3600, "crit_instant": 95, "marge_dormir": 65}
+    rng = random.Random(0)
+
+    for _ in range(30):
+        simular_mostra(e, mostra, 0, parametres, rng, 0.0, 0.0)
+
+    assert len([a for a in e.antenes if a.admissio == Admissio.NO_ADMISSIO]) == 1
