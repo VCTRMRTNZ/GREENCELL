@@ -105,6 +105,7 @@ def augmentar_capacitat(estacio, parametres):
         avisos.append(Avis.CALEN_MES_ANTENES)
 
     estacio.historial_ocupacio.clear()
+    estacio.historial_demanda.clear()
 
     return avisos
 
@@ -124,3 +125,13 @@ def cal_posar_no_admissio(estacio, parametres) -> bool:
     else:
         return False
 
+def posar_no_admissio(estacio):
+
+    antena = antena_candidata_dormir(estacio)
+    if antena == None:
+        pass
+    antena.admissio = Admissio.NO_ADMISSIO
+    antena.mostres_en_no_admissio = 0
+
+    estacio.historial_ocupacio.clear()
+    estacio.historial_demanda.clear()
